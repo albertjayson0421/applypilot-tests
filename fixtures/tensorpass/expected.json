@@ -1,0 +1,66 @@
+[
+ {
+  "question": "First name",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Last name",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Email",
+  "type": "email",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Phone (optional)",
+  "type": "tel",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Resume",
+  "type": "file",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Cover letter (optional)",
+  "type": "textarea",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Which time zone do you work from?",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "I agree that TensorPass stores my application for its hiring in the way that the privacy notice describes.",
+  "type": "checkbox",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 2
+ }
+]

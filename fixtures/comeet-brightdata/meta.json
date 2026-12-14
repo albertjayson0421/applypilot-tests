@@ -1,0 +1,11 @@
+{
+  "url": "https://www.comeet.co/jobs/88.007/2B.E5F/apply?token=887332A3BB119951995221C199519954438110E&company-name=brightdata&company-uid=88.007&position-uid=2B.E5F&position-slug=experienced-backend-javascript-developer---worldwide&embedded=true&version=rc-317-11&referrer=www.comeet.com&coref=undefined&field-phone-country-selector=true&candidate-source-storage=true&pageUrl=https%253A%252F%252Fwww.comeet.com%252Fjobs%252Fbrightdata%252F88.007%252Fexperienced-backend-javascript-developer---worldwide%252F2B.E5F&urlWithCompanyName=false",
+  "pageUrl": "https://www.comeet.com/jobs/brightdata/88.007/experienced-backend-javascript-developer---worldwide/2B.E5F",
+  "source": "live capture",
+  "captured": "2026-12-14",
+  "extensionVersion": "0.4.49",
+  "truncated": false,
+  "shadowHosts": 0,
+  "note": "intl-tel-input country button scanned as separate 'Selected country' card, locked as existing (pending fix)",
+  "knownIssue": "phone country button (intl-tel-input) shown as a separate locked \"Selected country\" card"
+}

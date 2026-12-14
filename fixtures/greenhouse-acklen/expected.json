@@ -1,0 +1,138 @@
+[
+ {
+  "question": "First Name*",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Last Name*",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Email*",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Country*",
+  "type": "combobox",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Phone*",
+  "type": "tel",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Resume/CV*",
+  "type": "file",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Cover Letter",
+  "type": "file",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "What is your last or current position?*",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "What is the Seniority of your last or current position?*",
+  "type": "combobox",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Please provide your top 5 to 10 technologies*",
+  "type": "textarea",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Are you looking for Full-time or Part-time role?*",
+  "type": "combobox",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "What technologies do you NOT want to work with?*",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "What are your hourly salary expectations in USD?*",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Place of Residence*",
+  "type": "combobox",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Do you have an advanced English level to participate in global meetings and provide information with details?*",
+  "type": "combobox",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "If selected, do you agree to an Employment and Criminal Records Verification ?**",
+  "type": "combobox",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Source: (Where did you find this Job Posting)*",
+  "type": "combobox",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ }
+]
