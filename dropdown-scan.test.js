@@ -1,0 +1,34 @@
+const {JSDOM}=require('jsdom');const fs=require('fs');const src=fs.readFileSync((process.argv[2]||require('path').join(require('./ext'),'panel.js')),'utf8');
+const start=src.indexOf('async function scanPage(');const end=src.indexOf('async function fillPage(');const fillEnd=src.indexOf('\n',src.indexOf('return results;}',end));
+let bad=0;const ok=(c,n)=>{console.log(c?'PASS':'FAIL',n);if(!c)bad++;};
+const field=(id,q,extra='')=>`<div class="field-wrapper"><div class="select"><div class="select__container"><label id="${id}-label" for="${id}" class="label select__label">${q}<span aria-hidden="true">*</span></label><div class="select-shell"><div><div class="select__control"><div class="select__value-container"><div class="select__placeholder">Select...</div>${extra}<div class="select__input-container"><input class="select__input" id="${id}" type="text" aria-autocomplete="list" aria-expanded="false" aria-haspopup="true" aria-labelledby="${id}-label" aria-required="true" role="combobox" value=""></div></div></div></div><input required tabindex="-1" aria-hidden="true" value=""></div></div></div></div>`;
+const html=`<form>${field('question_1','What is the Seniority of your last or current position?')}${field('question_2','Are you looking for Full-time or Part-time role?')}${field('question_3','Place of Residence')}${field('question_4','Do you have an advanced English level?')}${field('question_5','Already answered?','<div class="select__single-value">Yes</div>')}</form>`;
+const dom=new JSDOM(html,{url:'https://job-boards.greenhouse.io/embed/job_app?token=1',runScripts:'outside-only',pretendToBeVisual:true});const w=dom.window,d=w.document;
+Object.defineProperty(w.HTMLElement.prototype,'innerText',{get(){return this.textContent},configurable:true});
+w.Element.prototype.getClientRects=function(){return this.isConnected?[{width:10,height:10}]:[]};w.CSS={escape:s=>s.replace(/[^\w-]/g,'\\$&')};
+// mock react-select: portaled menu to body; q1 ArrowDown, q2 mousedown only, q3 "No options", q4 options without role
+const conf={question_1:{opts:['Sr.','Mid.','Jr.','Intern.'],open:'keydown'},question_2:{opts:['Full-time','Part-time'],open:'mousedown'},question_3:{opts:[],open:'keydown'},question_4:{opts:['Yes','No'],open:'keydown',norole:true},question_5:{opts:['Yes','No'],open:'keydown'}};
+let opened=[];
+for(const [id,c] of Object.entries(conf)){const inp=d.getElementById(id);let menu=null;
+ const close=()=>{menu?.remove();menu=null;inp.removeAttribute('aria-controls');};
+ const open=()=>{if(menu)return;opened.push(id);menu=d.createElement('div');menu.className='select__menu';const list=d.createElement('div');if(!c.norole)list.setAttribute('role','listbox');list.id='react-select-'+id+'-listbox';
+  if(!c.opts.length)list.innerHTML='<div class="select__menu-notice">No options</div>';
+  c.opts.forEach((o,i)=>{const el=d.createElement('div');if(!c.norole)el.setAttribute('role','option');el.id='react-select-'+id+'-option-'+i;el.textContent=o;el.addEventListener('click',()=>{const vc=inp.closest('.select__value-container');vc.querySelector('.select__placeholder')?.remove();vc.querySelector('.select__single-value')?.remove();const sv=d.createElement('div');sv.className='select__single-value';sv.textContent=o;vc.prepend(sv);inp.value='';close();});list.append(el);});
+  menu.append(list);d.body.append(menu);if(!c.norole)inp.setAttribute('aria-controls',list.id);};
+ inp.addEventListener(c.open,e=>{if(c.open==='keydown'&&e.key!=='ArrowDown')return;open();});
+ inp.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ inp.addEventListener('input',()=>{open();if(menu)for(const o of menu.querySelectorAll('div[id*=option]'))o.hidden=!o.textContent.toLowerCase().startsWith(inp.value.toLowerCase());});
+}
+const scan=w.eval('('+src.slice(start,end).trim()+')');const fill=w.eval('('+src.slice(end,fillEnd).trim()+')');
+(async()=>{const r=await scan();const by=q=>r.fields.find(f=>f.question.startsWith(q));
+ for(const f of r.fields)console.log(f.question.slice(0,45).padEnd(46),f.type,'existing='+f.existing,JSON.stringify(f.options.map(o=>o.label)));
+ ok(JSON.stringify(by('What is the Seniority').options.map(o=>o.label))==='["Sr.","Mid.","Jr.","Intern."]','Seniority options read (ArrowDown, portaled)');
+ ok(by('Are you looking').options.length===2,'mousedown-only dropdown options read');
+ ok(by('Place of Residence').options.length===0&&by('Place of Residence').type==='combobox','search dropdown stays free text');
+ ok(by('Do you have').options.length===2,'options without role found via react-select ids');
+ ok(by('Already answered').existing===true&&!opened.includes('question_5'),'selected value detected as existing, not opened');
+ ok(!d.querySelector('.select__menu'),'all menus closed after scan');
+ ok(r.fields.length===5,'no duplicate or hidden-input cards');
+ const sen=by('What is the Seniority');const res=await fill([{id:sen.id,value:'Sr.',type:'combobox',i:0,question:sen.question,options:sen.options,manual:false,recoverable:true}],w.location.href);
+ console.log('fill:',res);ok(res[0]==='Filled'&&d.querySelector('#question_1').closest('.select__value-container').querySelector('.select__single-value')?.textContent==='Sr.','fill selects Sr. and verifies displayed value');
+ process.exit(bad?1:0);})().catch(e=>{console.error('ERR',e);process.exit(2)});

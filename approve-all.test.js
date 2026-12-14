@@ -1,0 +1,15 @@
+const src=require('fs').readFileSync((process.argv[2]||require('path').join(require('./ext'),'panel.js')),'utf8');
+const grab=n=>{const i=src.indexOf('function '+n+'(');let d=0,j=src.indexOf('{',i);for(;j<src.length;j++){if(src[j]==='{')d++;else if(src[j]==='}'&&--d===0)break;}return src.slice(i,j+1);};
+const els={};const mk=(i,{checked=false,disabled=false,value=''})=>{els['approve'+i]={checked,disabled};els['answer'+i]={value};};
+let fields,answers,msg;const $=id=>els[id];const counter=()=>{};const status=m=>{msg=m;};let bulkApproval;
+eval(grab('confirmable')+grab('approveAll'));
+fields=[{type:'text'},{type:'select-one'},{type:'text',existing:true},{type:'radio',manual:true},{type:'radio',manual:true},{type:'file',manual:true},{type:'text'}];
+answers=fields.map(()=>({}));
+mk(0,{value:'a@b.c'});mk(1,{value:'Philippines'});mk(2,{disabled:true,value:''});mk(3,{value:'Yes'});mk(4,{value:''});mk(5,{disabled:true,value:'resume.pdf'});mk(6,{value:'  '});
+let bad=0;const okk=(c,n)=>{console.log(c?'PASS':'FAIL',n);if(!c)bad++;};
+approveAll(true);
+const ok=[els.approve0.checked,els.approve1.checked,!els.approve2.checked,!els.approve3.checked,!els.approve5.checked,!els.approve6.checked,answers[0].approved===true].every(Boolean);
+okk(msg==='Approved 2 · 2 skipped (no answer) · 1 need individual approval · 1 manual only · 1 already filled on site · Click Fill approved answers.','summary message');okk(ok,'only eligible rows approved');
+els.approve3.checked=true;approveAll(false);
+okk(msg==='Unapproved all answers','unapprove message');okk(!Object.keys(els).some(k=>k.startsWith('approve')&&els[k].checked),'unapprove clears all');
+process.exit(bad?1:0);
