@@ -5,7 +5,18 @@ Development tests for the ApplyPilot AI extension (`../ApplyPilot`, or set `APPL
 ```
 npm test              # offline: syntax, manifest, unit/DOM tests, fixture corpus (jsdom)
 npm run test:live     # real sites in headless Chrome (needs network); never submits
+npm run test:matrix   # 12 job platforms: scan + fill with test values; never submits
 ```
+
+`npm install` is needed once (jsdom, puppeteer-core, the widget libraries). Chrome must be installed (or set `CHROME_PATH`).
+
+## Live matrix
+
+`node live-matrix.js [lever,ashby] [--keep]` opens one public job per platform (Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters, Breezy, Personio, Jobvite, Comeet, Teamtailor, Rippling), scans the form and fills non-sensitive fields with fake test values (`+63 912 345 6789`, `Manila, Philippines`, example.com links). Results go to `reports/matrix-<date>.md/.json`. Notes such as "dropdowns without options at scan" are information, not failures. A bot-protection page is reported as ERR: test that platform by hand. Workday, iCIMS, Taleo, SuccessFactors and UKG need an account and are not covered. Job links expire: replace a dead one in `PLATFORMS`.
+
+## Widget lab
+
+`widgets/pages/*.html` hold Select2, Chosen, Tom Select, Choices.js, flatpickr, MUI, Ant Design and react-datepicker forms. `widgets.test.js` (part of `npm test`) builds them with esbuild, serves them locally and fills them in headless Chrome. Each case checks the library's own state (`window.labState()`), not only the visible text.
 
 ## Fixture corpus (regression tests from real sites)
 

@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><title>lab</title><link rel="stylesheet" href="/node_modules/select2/dist/css/select2.min.css"><link rel="stylesheet" href="/node_modules/chosen-js/chosen.min.css">
+<script src="/node_modules/jquery3/dist/jquery.min.js"></script><script src="/node_modules/select2/dist/js/select2.min.js"></script><script src="/node_modules/chosen-js/chosen.jquery.min.js"></script></head><body>
+<form style="width:420px;padding:20px">
+<p><label for="s2">Country (Select2)</label><br><select id="s2" name="s2" style="width:300px"><option value="">Select a country</option><option value="MY">Malaysia</option><option value="PH">Philippines</option><option value="SG">Singapore</option></select></p>
+<p><label for="s2b">Notice period</label><br><select id="s2b" name="s2b" style="width:300px"><option></option><option>Immediately</option><option>2 weeks</option><option>1 month</option></select></p>
+<p><label for="ch">Seniority (Chosen)</label><br><select id="ch" name="ch" style="width:300px" data-placeholder="Choose…"><option value=""></option><option>Junior</option><option>Mid</option><option>Senior</option></select></p>
+</form>
+<script>$('#s2').select2();$('#s2b').select2({placeholder:'Select…',allowClear:true});$('#ch').chosen();
+window.labState=()=>({s2:$('#s2').val(),s2shown:$('#select2-s2-container').text().trim(),s2b:$('#s2b').val(),ch:$('#ch').val(),chshown:$('#ch_chosen .chosen-single span').text().trim()});</script></body></html>

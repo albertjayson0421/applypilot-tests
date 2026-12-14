@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>lab</title><link rel="stylesheet" href="/node_modules/tom-select/dist/css/tom-select.css"><link rel="stylesheet" href="/node_modules/choices.js/public/assets/styles/choices.min.css"><link rel="stylesheet" href="/node_modules/flatpickr/dist/flatpickr.min.css">
+<script src="/widgets/build/vanilla.js"></script></head><body>
+<form style="width:420px;padding:20px">
+<p><label for="ts">Country (Tom Select)</label><select id="ts" name="ts" placeholder="Pick a country…"><option value="">Pick a country…</option><option value="MY">Malaysia</option><option value="PH">Philippines</option><option value="SG">Singapore</option></select></p>
+<p><label for="cj">Seniority (Choices)</label><select id="cj" name="cj"><option value="">Select seniority</option><option>Junior</option><option>Mid</option><option>Senior</option></select></p>
+<p><label for="fp">Available from</label><input id="fp" name="fp" placeholder="YYYY-MM-DD"></p>
+<p><label for="fp2">Date of birth</label><input id="fp2" name="fp2" placeholder="Select date"></p>
+</form>
+<script>const ts=new TomSelect('#ts',{});const cj=new Choices('#cj',{searchEnabled:false,itemSelectText:''});const fp=flatpickr('#fp',{dateFormat:'Y-m-d'});const fp2=flatpickr('#fp2',{altInput:true,altFormat:'F j, Y',dateFormat:'Y-m-d'});
+window.labState=()=>({ts:ts.getValue(),cj:document.getElementById('cj').value,cjshown:document.querySelector('.choices__list--single')?.textContent.trim(),fp:fp.selectedDates[0]?fp.formatDate(fp.selectedDates[0],'Y-m-d'):'',fpInput:document.getElementById('fp').value,fp2:fp2.selectedDates[0]?fp2.formatDate(fp2.selectedDates[0],'Y-m-d'):'',fp2Input:document.getElementById('fp2').value});</script></body></html>
