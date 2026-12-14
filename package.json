@@ -4,7 +4,7 @@
   "description": "Development tests for the ApplyPilot AI extension. Not loaded by the extension.",
   "scripts": {
     "test": "node run.js",
-    "test:live": "node live-greenhouse.js && node live-tensorpass.js",
+    "test:live": "node live-greenhouse.js && node live-tensorpass.js && node live-comeet.js",
     "fixture": "node add-fixture.js"
   },
   "devDependencies": {

@@ -6,6 +6,5 @@
   "extensionVersion": "0.4.49",
   "truncated": false,
   "shadowHosts": 0,
-  "note": "intl-tel-input country button scanned as separate 'Selected country' card, locked as existing (pending fix)",
-  "knownIssue": "phone country button (intl-tel-input) shown as a separate locked \"Selected country\" card"
+  "note": "intl-tel-input country button scanned as separate 'Selected country' card, locked as existing (pending fix)"
 }
