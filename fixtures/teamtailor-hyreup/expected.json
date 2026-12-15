@@ -1,0 +1,106 @@
+[
+ {
+  "question": "Locations*Required",
+  "type": "checkbox-group",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 13
+ },
+ {
+  "question": "What city are you currently based in?*Required",
+  "type": "text",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Please take 60 seconds and tell us who you are.*Required",
+  "type": "file",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Please provide a link to your portfolio (if available).",
+  "type": "text",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "First name*Required",
+  "type": "text",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Last name*Required",
+  "type": "text",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Email*Required",
+  "type": "email",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Phone*Required",
+  "type": "tel",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Upload resume*Required",
+  "type": "file",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Additional files",
+  "type": "file",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Required.By submitting this application, I agree that I have read the Privacy Policy and confirm that Hyre store my personal details to be able to process my application.*",
+  "type": "checkbox",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 2
+ },
+ {
+  "question": "Yes, Hyre can contact me directly about specific future job opportunities.",
+  "type": "checkbox",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 2
+ },
+ {
+  "question": "How did you hear about us?*Required Help us improve our hiring experience! Let us know where you first saw or heard about this role.",
+  "type": "combobox",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 7
+ }
+]
