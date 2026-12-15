@@ -1,0 +1,122 @@
+[
+ {
+  "question": "Do you have hands-on production experience with TypeScript, React, and Next.js?",
+  "type": "radio",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 2
+ },
+ {
+  "question": "Have you built or maintained backend services and relational databases using Python, Node.js, and PostgreSQL (or Supabase)?",
+  "type": "radio",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 2
+ },
+ {
+  "question": "Have you worked directly with Three.js, WebGL, or another browser-based 3D rendering engine?",
+  "type": "radio",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 2
+ },
+ {
+  "question": "Have you personally architected or managed cloud infrastructure on AWS (specifically S3 and CloudFront or equivalent CDN/object storage) for large-file delivery?",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 2
+ },
+ {
+  "question": "Have you designed or worked extensively on multi-tenant SaaS architectures (managing organizations, role-based access permissions, and subscriptions)?",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 2
+ },
+ {
+  "question": "Are you comfortable working in a standalone \"Founding Engineer\" capacity where 70% is core product development and 30% is internal business/ERP automation?",
+  "type": "radio",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 2
+ },
+ {
+  "question": "First name",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Last name",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Email",
+  "type": "email",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Phone",
+  "type": "tel",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Address",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Resume",
+  "type": "file",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "How many years of professional software development experience do you have in building and maintaining production web applications?[redacted]",
+  "type": "textarea",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "What is your desired monthly salary in PHP?",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Resume import — Import resume from",
+  "type": "file",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 0
+ }
+]
