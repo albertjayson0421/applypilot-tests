@@ -10,7 +10,7 @@ ok(probe.frames.length===1&&/greenhouse/.test(probe.frames[0]),'probe lists the 
 // 2. scanForm selection logic with mocked chrome
 const code=['frameProbe','run','scanForm','showFrameActions'].map(grab).join('\n');
 function makeEnv(probes,granted,scans){const calls=[];const els={framegrant:{hidden:true},openframe:{hidden:true}};const chrome={scripting:{executeScript:async({target,func,args})=>{calls.push({target,name:func.name});if(target.allFrames)return probes;if(func.name==='frameProbe')return [];const id=target.frameIds?.[0]??0;return [{frameId:id,result:func.name==='scanPage'?scans[id]:func(...(args||[]))}];}},permissions:{contains:async({origins})=>origins.every(o=>granted.includes(o))}};
- const $=id=>els[id];function scanPage(){};function fillPage(){};let blockedFrames,unreachedFrames;
+ const $=id=>els[id];function scanPage(){};function fillPage(){};function shadowDom(){};let blockedFrames,unreachedFrames;
  eval(code);return {scanForm,run,calls,els,get blocked(){return blockedFrames},get unreached(){return unreachedFrames}};}
 const top={url:'https://acklenavenue.com/careers/?gh_jid=4648965006',id:7};
 (async()=>{
