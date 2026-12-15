@@ -33,5 +33,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   w.document.querySelector('#statusCounters .status-jump').click(); await wait(20);
   ok(scrolled[1] === cards[idx('Favourite editor')] && !scrolled[0].classList.contains('attention-flash'), 'second click moves to the next one');
   ok(!scrolled.includes(cards[idx('First name')]), 'answered questions are never targeted');
+  // v0.4.75: once the user types the answer and it is filled, the badge goes away.
+  const li = idx('Describe your Linux'), card = cards[li];
+  ok(!!card.querySelector('.change-marker') && /Needs attention/.test(card.querySelector('.change-marker').textContent), 'card starts with the Needs attention badge');
+  const inp = $('answer' + li); inp.value = 'Five years of Linux administration'; inp.dispatchEvent(new w.Event('input', { bubbles: true }));
+  $('approve' + li).click(); $('fill').click(); await idle();
+  console.log('status:', $('status').textContent.split('\n')[0], '| note:', card.querySelector('.note').textContent);
+  ok(/Filled successfully/.test(card.querySelector('.note').textContent) && !card.querySelector('.change-marker') && !card.dataset.change, 'badge removed after the typed answer is filled');
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(2); });
