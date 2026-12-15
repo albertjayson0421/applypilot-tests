@@ -58,6 +58,8 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
   { const ref = T.buildReference(ANSWER(' I have 12 years of experience.'), PROFILE, []); const t = Buffer.from(ref.file.base64, 'base64').toString('latin1');
     ok(ref.file.name === 'REFERENCE_EXAMPLE_not_for_submission.pdf' && (t.match(/REFERENCE EXAMPLE - NOT FOR SUBMISSION/g) || []).length === 2 * (t.match(/\/Type \/Page /g) || []).length, 'reference example is marked at the top and bottom of every page');
     ok(t.includes('NOT IN YOUR PROFILE') && ref.missing.includes('skill: Kubernetes') && ref.missing.includes('employer: Initech') && ref.missing.includes('figures 12') && t.includes('Initech'), 'reference example keeps the content and lists what the profile does not show: ' + ref.missing.join('|')); }
+  { const two = T.buildTailored(ANSWER() + '\n\nNote: {"draft": true} needs review.', PROFILE, []);
+    ok(two.data.experience.length === 1, 'text and a second object after the JSON do not break the answer'); }
   { let e = ''; try { T.buildTailored('sorry, no', PROFILE, []); } catch (x) { e = x.message; } ok(/JSON/.test(e), 'an answer without JSON is an error: ' + e); }
 
   // Panel: one click generates, tailors and attaches
