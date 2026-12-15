@@ -11,7 +11,7 @@ async function panel(FORM, answer) {
   const asked = []; w.confirm = m => { asked.push(m); return answer; };
   const store = { settings: { endpoint: 'https://openrouter.ai/api/v1/chat/completions', model: 'paid/model', key: 'k', consent: true }, profile: { info: 'First name: Jane', resume: '' }, memory: { facts: {}, knowledge: [] } };
   const site = page(FORM, 'https://jobs.example.com/apply/42'); const tabObj = { id: 1, url: 'https://jobs.example.com/apply/42' };
-  const clicks = []; site.document.addEventListener('click', e => { const b = e.target.closest('button,[role=button],input[type=submit]'); if (b) { clicks.push((b.textContent || b.value).trim()); e.preventDefault(); } });
+  const clicks = []; site.document.addEventListener('click', e => { const b = e.target.closest('button,[role=button],input[type=submit],a'); if (b) { clicks.push((b.textContent || b.value).trim()); e.preventDefault(); } });
   site.document.addEventListener('submit', e => e.preventDefault());
   w.fetch = async (url, opt) => { const fs2 = JSON.parse(JSON.parse(opt.body).messages[1].content).fields; return { ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(fs2.map(f => ({ id: f.id, value: 'x' }))) } }] }) }; };
   w.chrome = { storage: { local: { get: async k => { const r = {}; for (const x of [].concat(k || Object.keys(store))) if (x in store) r[x] = store[x]; return r; }, set: async o => Object.assign(store, o), remove: async () => {}, setAccessLevel: () => {} }, onChanged: { addListener: () => {} } },
@@ -52,5 +52,15 @@ async function panel(FORM, answer) {
 
   p = await panel(form('<button type="button">Apply</button><button type="button">Send application</button>'), true); p.$('scan').click(); await p.idle(); p.$('submitapp').click(); await p.idle();
   ok(!p.clicks.length && /More than one/.test(p.st()), 'two possible submit buttons: nothing is clicked');
+  // v0.4.80: a link used as a button (JazzHR: <a href="#" class="btn">Submit Application</a>).
+  const linkClicks = p => p.clicks;
+  p = await panel(form('<input id="b" value="x"><div><a href="#" id="resumator-submit-resume" class="btn">Submit Application</a></div>').replace('required', 'value="Jane"'), true); p.$('scan').click(); await p.idle(); p.$('submitapp').click(); await p.idle();
+  ok(p.asked.length === 1 && /"Submit Application"/.test(p.asked[0]) && JSON.stringify(linkClicks(p)) === '["Submit Application"]', 'link button with href="#" is found and clicked once: ' + p.st().replace(/\n/g, ' | '));
+  p = await panel(form('<a href="/jobs/42/apply">Apply now</a>').replace('required', 'value="Jane"'), true); p.$('scan').click(); await p.idle(); p.$('submitapp').click(); await p.idle();
+  ok(!p.clicks.length && !p.asked.length && /No submit button found/.test(p.st()), 'a link that navigates to another page is not a submit button');
+  p = await panel(form('<a href="#" class="btn disabled">Submit Application</a>').replace('required', 'value="Jane"'), true); p.$('scan').click(); await p.idle(); p.$('submitapp').click(); await p.idle();
+  ok(!p.clicks.length && !p.asked.length && /disabled/.test(p.st()), 'disabled link button: not clicked');
+  p = await panel(form('<a href="#">Apply</a><button type="submit">Submit application</button>').replace('required', 'value="Jane"'), true); p.$('scan').click(); await p.idle(); p.$('submitapp').click(); await p.idle();
+  ok(JSON.stringify(p.clicks) === '["Submit application"]', 'a real submit button wins over a link button: ' + JSON.stringify(p.clicks));
   console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
