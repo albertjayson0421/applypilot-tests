@@ -19,7 +19,7 @@ for(const [id,c] of Object.entries(conf)){const inp=d.getElementById(id);let men
  inp.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
  inp.addEventListener('input',()=>{open();if(menu)for(const o of menu.querySelectorAll('div[id*=option]'))o.hidden=!o.textContent.toLowerCase().startsWith(inp.value.toLowerCase());});
 }
-const scan=w.eval('('+src.slice(start,end).trim()+')');const fill=w.eval('('+src.slice(end,fillEnd).trim()+')');
+const scan=w.eval('('+require('./lib/page').fn('scanPage')+')');const fill=w.eval('('+require('./lib/page').fn('fillPage')+')');
 (async()=>{const r=await scan();const by=q=>r.fields.find(f=>f.question.startsWith(q));
  for(const f of r.fields)console.log(f.question.slice(0,45).padEnd(46),f.type,'existing='+f.existing,JSON.stringify(f.options.map(o=>o.label)));
  ok(JSON.stringify(by('What is the Seniority').options.map(o=>o.label))==='["Sr.","Mid.","Jr.","Intern."]','Seniority options read (ArrowDown, portaled)');

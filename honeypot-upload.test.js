@@ -22,7 +22,7 @@ const dom = new JSDOM(html, { url: 'https://tensorpass.app/careers/ai-engineer/a
 const w = dom.window;
 Object.defineProperty(w.HTMLElement.prototype, 'innerText', { get() { return this.textContent; }, configurable: true });
 w.Element.prototype.getClientRects = function () { return this.isConnected && !this.closest('[hidden]') ? [{ width: 10, height: 10 }] : []; };
-const scan = w.eval('(' + src.slice(start, end).trim() + ')');
+const scan = w.eval('(' + require('./lib/page').fn('scanPage') + ')');
 scan().then(r => {
   const q = r.fields.map(f => f.question);
   console.log(r.fields.map(f => [f.question, f.type]));

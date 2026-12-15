@@ -1,7 +1,7 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const src=fs.readFileSync((process.argv[2]||require('path').join(require('./ext'),'panel.js')),'utf8');
 const start=src.indexOf('async function scanPage(');const end=src.indexOf('async function fillPage(');
-const scanSrc=src.slice(start,end);
+const scanSrc=require('./lib/page').fn('scanPage');
 const html=`<form>
 <div class="form-group"><label for="">Resume: <span>*</span></label> <div class="custom-file"><input type="file" placeholder="Resume" multiple name="1138154" id="field1138154" class="custom-file-input"> <label class="custom-file-label">Choose files</label> <div></div></div></div>
 <div class="form-group"><label for="">Cover Letter: <span>*</span></label> <div class="custom-file"><input type="file" placeholder="Cover Letter" name="c1" id="c1" class="custom-file-input"> <label class="custom-file-label" for="c1">Choose files</label></div></div>

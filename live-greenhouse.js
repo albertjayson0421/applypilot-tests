@@ -3,7 +3,7 @@
 const puppeteer=require('puppeteer-core');const fs=require('fs');const path=require('path');
 const src=fs.readFileSync((process.argv[2]||require('path').join(require('./ext'),'panel.js')),'utf8');
 const start=src.indexOf('async function scanPage(');const end=src.indexOf('async function fillPage(');const fillEnd=src.indexOf('\n',src.indexOf('return results;}',end));
-const scanSrc=src.slice(start,end).trim(),fillSrc=src.slice(end,fillEnd).trim();
+const scanSrc=require('./lib/page').fn('scanPage'),fillSrc=require('./lib/page').fn('fillPage');
 (async()=>{const rules=process.env.HOST_RESOLVER_RULES;const b=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,userDataDir:fs.mkdtempSync(path.join(require('os').tmpdir(),'applypilot-live-')),args:['--no-first-run',...(rules?['--host-resolver-rules='+rules]:[])]});
  const p=await b.newPage();await p.setViewport({width:1300,height:1000});
  await p.goto(process.env.FORM_URL||'https://job-boards.greenhouse.io/embed/job_app?for=acklenavenue&token=4648965006',{waitUntil:'networkidle2',timeout:60000});

@@ -7,7 +7,7 @@ const att={name:'Albert_Arguelles_Resume.pdf',type:'application/pdf',size:pdf.le
  const p=await b.newPage();await p.setViewport({width:1300,height:1000});await p.goto('https://tensorpass.app/careers/ai-engineer/apply',{waitUntil:'networkidle2',timeout:60000});
  const c=await p.createCDPSession();const {frameTree}=await c.send('Page.getFrameTree');const {executionContextId}=await c.send('Page.createIsolatedWorld',{frameId:frameTree.frame.id,worldName:'t'});
  const ev=async x=>{const r=await c.send('Runtime.evaluate',{expression:x,contextId:executionContextId,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails).slice(0,600));return r.result.value;};
- await ev('window.__scan=('+src.slice(s,e).trim()+');window.__fill=('+src.slice(e,fe).trim()+');1');
+ await ev('window.__scan=('+require('./lib/page').fn('scanPage')+');window.__fill=('+require('./lib/page').fn('fillPage')+');1');
  const r=await ev('__scan()');const f=r.fields.find(x=>x.type==='file');
  const res=await ev('__fill('+JSON.stringify([{id:f.id,value:att.name,type:'file',i:0,question:f.question,options:[],manual:true,attachment:att,recoverable:true}])+',location.href)');
  console.log('fill result:',res);let bad=0;const ok=(c,n)=>{console.log(c?'PASS':'FAIL',n);if(!c)bad++;};ok(f&&f.question==='Resume','Resume upload detected');ok(!r.fields.some(x=>/leave this empty/i.test(x.question)),'honeypot not scanned');ok(res[0]==='Filled','resume attached and verified');

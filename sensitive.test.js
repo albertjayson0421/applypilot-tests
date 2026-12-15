@@ -15,7 +15,7 @@ async function panel(fillSensitive, lost) {
   w.fetch = async () => { throw Error('no network in test'); };
   w.chrome = { storage: { local: { get: async k => { const r = {}; for (const x of [].concat(k || Object.keys(store))) if (x in store) r[x] = store[x]; return r; }, set: async o => Object.assign(store, o), remove: async () => {}, setAccessLevel: () => {} }, onChanged: { addListener: () => {} } },
     permissions: { contains: async () => true, request: async () => true }, tabs: { query: async () => [tabObj], create: async () => {} },
-    scripting: { executeScript: async ({ func, args = [] }) => lost && func.name === 'fillPage' ? [{ frameId: 0, result: null }] : [{ frameId: 0, result: await site.eval('(' + func.toString() + ')')(...args) }] }, runtime: { getManifest: () => ({ version: '9.9.9' }) } };
+    scripting: { executeScript: async ({ func, args = [] }) => lost && func.name === 'pageAgent' && args[0] === 'fill' ? [{ frameId: 0, result: null }] : [{ frameId: 0, result: await site.eval('(' + func.toString() + ')')(...args) }] }, runtime: { getManifest: () => ({ version: '9.9.9' }) } };
   for (const f of ['memory.js', 'joblinks.js', 'search.js', 'panel.js']) { const s = w.document.createElement('script'); s.textContent = fs.readFileSync(path.join(dir, f), 'utf8'); w.document.body.append(s); }
   await wait(300); w.document.getElementById('scan').click(); await wait(400);
   const idx = q => w.eval('fields').findIndex(f => f.question.startsWith(q)); const $ = id => w.document.getElementById(id);

@@ -9,7 +9,7 @@ ok(normalizeAnswer({value:'filipino'},f).value==='Filipino','exact answer maps o
 ok(normalizeAnswer({value:'Filipino (Philippines)'},f).value==='Filipino','a unique near answer maps onto a long list');
 ok(normalizeAnswer({value:'F'},f).value===''&&/choose an available option/.test(normalizeAnswer({value:'F'},f).note),'an ambiguous answer is not guessed');
 ok(normalizeAnswer({value:'Fin'},{...f,options:big.slice(0,4)}).value==='','short lists still need an exact option');
-ok(src.split('if(opts.length>600)opts=[];').length===3&&!src.includes('if(opts.length>200)opts=[];'),'both scan copies keep lists up to 600 options');
-ok(src.includes('options:f.options.length>200?[]:f.options'),'lists over 200 options are not sent to the AI');
-ok(/chips\.includes\(picked\)/.test(src)&&src.split("[class*=multi-value],[class*=multiValue],[class*=MultiValue]").length>=6,'multi-select chips count as the selected value in scan and fill');
+const flat=src.replace(/\s+/g,'');ok(flat.split('if(opts.length>600)opts=[];').length===2&&!flat.includes('if(opts.length>200)opts=[];'),'the scanner keeps lists up to 600 options');
+ok(flat.includes('options:f.options.length>200?[]:f.options'),'lists over 200 options are not sent to the AI');
+ok(/chips\.includes\(picked\)/.test(src)&&src.split("[class*=multi-value],[class*=multiValue],[class*=MultiValue]").length>=4,'multi-select chips count as the selected value in scan and fill');
 process.exit(bad?1:0);

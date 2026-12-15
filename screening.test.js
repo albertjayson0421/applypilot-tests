@@ -1,6 +1,6 @@
 const fs=require('fs');const src=fs.readFileSync((process.argv[2]||require('path').join(require('./ext'),'panel.js')),'utf8');
 const grab=n=>{const i=src.indexOf('function '+n+'(');let d=0,j=src.indexOf('{',i);for(;j<src.length;j++){if(src[j]==='{')d++;else if(src[j]==='}'&&--d===0)break;}return src.slice(i,j+1);};
-const ts=src.slice(src.indexOf('const screeningTopics='),src.indexOf('function profileLines('));
+const ts=src.slice(src.search(/const screeningTopics\s*=/),src.indexOf('function profileLines('));
 eval(ts+grab('profileLines')+grab('matchOption')+grab('screeningValue'));
 let bad=0;const ok=(c,n)=>{console.log(c?'PASS':'FAIL',n);if(!c)bad++;};
 const info=`Full name: Albert

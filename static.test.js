@@ -20,12 +20,9 @@ const shown = (fs.readFileSync(path.join(root, 'panel.html'), 'utf8').match(/cla
 ok(!!manifest && shown === manifest.version, `panel header version (${shown}) matches manifest (${manifest && manifest.version})`);
 
 const src = fs.readFileSync(path.join(root, 'panel.js'), 'utf8');
-const starts = [...src.matchAll(/^async function scanPage\(/gm)].map(m => m.index);
-const fillStart = src.search(/^async function fillPage\(/m);
-ok(starts.length === 2 && starts[0] < fillStart && fillStart < starts[1], 'two scanPage copies (top level and inside fillPage)');
-if (starts.length === 2) {
-  const first = src.slice(starts[0], fillStart);
-  const second = src.slice(starts[1], starts[1] + first.length);
-  ok(first === second, 'scanPage copies are identical');
-}
+// Since v0.4.88 the page code is one injected function (pageAgent) holding a single scanPage and a single fillPage.
+ok((src.match(/async function scanPage\(/g) || []).length === 1, 'exactly one scanPage in panel.js');
+ok((src.match(/async function fillPage\(/g) || []).length === 1, 'exactly one fillPage in panel.js');
+const agent = require('./lib/page').fn('pageAgent');
+ok(/async function scanPage\(/.test(agent) && /async function fillPage\(/.test(agent), 'both live inside pageAgent');
 process.exit(bad ? 1 : 0);

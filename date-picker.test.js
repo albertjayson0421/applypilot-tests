@@ -23,7 +23,7 @@ const dom=new JSDOM(html,{url:'https://careers-page.com/job/apply',pretendToBeVi
 Object.defineProperty(w.HTMLElement.prototype,'innerText',{get(){return this.textContent},configurable:true});
 w.Element.prototype.getClientRects=function(){return [{width:10,height:10}]};w.Element.prototype.checkVisibility=()=>true;
 let changes=0;w.document.getElementById('field1150686').addEventListener('change',()=>changes++);
-const scan=w.eval('('+src.slice(start,end).trim()+')');const fill=w.eval('('+src.slice(end,fillEnd).trim()+')');
+const scan=w.eval('('+require('./lib/page').fn('scanPage')+')');const fill=w.eval('('+require('./lib/page').fn('fillPage')+')');
 (async()=>{const r=await scan();const qs=r.fields.map(f=>f.question);console.log(r.fields.map(f=>[f.question,f.type,!!f.datePicker,f.dateFormat]));
 const dob=r.fields.find(f=>/Date of Birth/.test(f.question));
 ok(dob&&dob.type==='text'&&dob.datePicker&&!dob.existing&&!dob.manual,'DOB picker detected, fillable');

@@ -15,7 +15,7 @@ for(const [id,[q,opts]] of Object.entries(conf)){const inp=d.getElementById(id);
  ctl.addEventListener('mousedown',e=>{if(e.target===inp)return open();menu?close():open();});
  inp.addEventListener('input',()=>{open();render();});
 }
-const scan=w.eval('('+src.slice(start,end).trim()+')');const fill=w.eval('('+src.slice(end,fillEnd).trim()+')');
+const scan=w.eval('('+require('./lib/page').fn('scanPage')+')');const fill=w.eval('('+require('./lib/page').fn('fillPage')+')');
 (async()=>{const r=await scan();const by=id=>r.fields.find(f=>d.getElementById(id).getAttribute('data-applypilot')===f.id+'-0');
  ok(JSON.stringify(by('q_sen').options.map(o=>o.label))==='["Sr.","Mid.","Jr.","Intern."]','scan: Seniority options');
  ok(by('q_md').options.length===2,'scan: control-mousedown-only dropdown options');

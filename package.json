@@ -6,7 +6,8 @@
     "test": "node run.js",
     "test:live": "node live-greenhouse.js && node live-tensorpass.js && node live-comeet.js",
     "test:matrix": "node live-matrix.js",
-    "fixture": "node add-fixture.js"
+    "fixture": "node add-fixture.js",
+    "format": "prettier --single-quote --print-width 140 --end-of-line lf --write ../ApplyPilot/panel.js"
   },
   "devDependencies": {
     "@emotion/react": "^11.14.0",
@@ -20,6 +21,7 @@
     "jquery": "^4.1.0",
     "jquery3": "npm:jquery@^3.8.0",
     "jsdom": "^26.0.0",
+    "prettier": "^3.10.3",
     "puppeteer-core": "^24.0.0",
     "react": "^19.3.1",
     "react-datepicker": "^9.1.0",
