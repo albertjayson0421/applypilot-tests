@@ -49,5 +49,14 @@ async function panel() {
   ok(v('s') === 'Senior', 'typed and approved answer replaces the site dropdown value');
   ok(v('b') === 'Arguelles', 'other existing values are untouched');
   ok(!p.$('answer' + fi).disabled && !p.$('approve' + fi).checked, 'card stays editable after the replace, approval is cleared');
+  // v0.4.71: the site value appeared after the scan, so the card is not marked existing.
+  const q = await panel(); const ci = q.card('City'), qv = id => q.d.getElementById(id).value;
+  q.d.getElementById('c').value = '102,015.18';
+  q.type(ci, 'Porac'); q.$('approve' + ci).click(); q.$('fill').click(); await q.idle();
+  const note = () => q.$('answer' + ci).closest('.field').querySelector('.note').textContent;
+  ok(qv('c') === '102,015.18' && /site already has "102,015.18"/.test(note()) && !q.$('approve' + ci).checked, 'value added on the site after the scan: first fill keeps it and the card shows it (' + note() + ')');
+  q.$('approve' + ci).click(); ok(q.$('approve' + ci).checked, 'the card can now be approved to replace the site value');
+  q.$('fill').click(); await q.idle();
+  ok(qv('c') === 'Porac', 'second approved fill replaces the site value (' + qv('c') + ')');
   console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
