@@ -1,0 +1,154 @@
+[
+ {
+  "question": "Upload resumes/CVs in seconds with the autofill option.",
+  "type": "file",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Salutation",
+  "type": "combobox",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "First Name",
+  "type": "text",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Last Name *",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Email",
+  "type": "text",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Mobile",
+  "type": "text",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Street",
+  "type": "text",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Zip/Postal Code",
+  "type": "combobox",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "City",
+  "type": "combobox",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "State/Province",
+  "type": "combobox",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Country",
+  "type": "text",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Current Job Title",
+  "type": "combobox",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Skill Set",
+  "type": "text",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "X (formerly Twitter)",
+  "type": "text",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "LinkedIn",
+  "type": "text",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Facebook",
+  "type": "text",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Photo",
+  "type": "file",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Resume",
+  "type": "file",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "CAPTCHA *",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ }
+]
