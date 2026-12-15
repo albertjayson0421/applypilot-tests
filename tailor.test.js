@@ -56,10 +56,12 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
     ok(pdf.slice(start, start + 4) === 'xref' && offs.length > 5 && offs.every((o, i) => pdf.slice(o).startsWith((i + 1) + ' 0 obj')), 'PDF cross-reference table points at every object'); }
   ok(r.cover && Buffer.from(r.cover.base64, 'base64').toString('latin1').includes('Dear Hiring Team,'), 'cover letter PDF holds the letter');
   { const ref = T.buildReference(ANSWER(' I have 12 years of experience.'), PROFILE, []); const t = Buffer.from(ref.file.base64, 'base64').toString('latin1');
-    ok(ref.file.name === 'REFERENCE_EXAMPLE_not_for_submission.pdf' && (t.match(/REFERENCE EXAMPLE - NOT FOR SUBMISSION/g) || []).length === 2 * (t.match(/\/Type \/Page /g) || []).length, 'reference example is marked at the top and bottom of every page');
+    ok(ref.file.name === 'REFERENCE_EXAMPLE_resume_not_for_submission.pdf' && !t.includes('Dear Hiring Team') && (t.match(/REFERENCE EXAMPLE - NOT FOR SUBMISSION/g) || []).length === 2 * (t.match(/\/Type \/Page /g) || []).length, 'reference example is marked at the top and bottom of every page');
     ok(t.includes('NOT IN YOUR PROFILE') && ref.missing.includes('skill: Kubernetes') && ref.missing.includes('employer: Initech') && ref.missing.includes('figures 12') && t.includes('Initech'), 'reference example keeps the content and lists what the profile does not show: ' + ref.missing.join('|')); }
   { const two = T.buildTailored(ANSWER() + '\n\nNote: {"draft": true} needs review.', PROFILE, []);
     ok(two.data.experience.length === 1, 'text and a second object after the JSON do not break the answer'); }
+  { const ref = T.buildReference(ANSWER(), PROFILE, []); const c = Buffer.from(ref.cover.base64, 'base64').toString('latin1');
+    ok(ref.cover.name === 'REFERENCE_EXAMPLE_cover_letter_not_for_submission.pdf' && c.includes('Dear Hiring Team,') && (c.match(/REFERENCE EXAMPLE - NOT FOR SUBMISSION/g) || []).length === 2, 'reference cover letter is its own marked PDF'); }
   { let e = ''; try { T.buildTailored('sorry, no', PROFILE, []); } catch (x) { e = x.message; } ok(/JSON/.test(e), 'an answer without JSON is an error: ' + e); }
 
   // Panel: one click generates, tailors and attaches
@@ -78,9 +80,11 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
   ok([...p.w.document.querySelectorAll('button')].filter(b => /^View tailored (resume|cover letter)$/.test(b.textContent)).length === 2, 'each tailored file has a View button');
   p.$('generate').click(); await p.idle();
   ok(p.seen.tailorCalls === 1, 'the same job description is not tailored twice');
-  { const b = [...p.w.document.querySelectorAll('button')].find(x => /^View reference example/.test(x.textContent)); const before = p.seen.items.length;
-    b.click(); await p.idle();
-    ok(p.seen.refCalls === 1 && p.seen.opened.length === 1 && /Reference example opened/.test(p.$('status').textContent), 'the reference example takes one request and opens in a tab');
+  { const find = (re) => [...p.w.document.querySelectorAll('button')].find(x => re.test(x.textContent)); const before = p.seen.items.length;
+    find(/^View reference resume/).click(); await p.idle();
+    ok(p.seen.refCalls === 1 && p.seen.opened.length === 1 && /Reference resume opened/.test(p.$('status').textContent), 'the reference resume takes one request and opens in a tab');
+    find(/^View reference cover letter/).click(); await p.idle();
+    ok(p.seen.refCalls === 1 && p.seen.opened.length === 2 && /Reference cover letter opened/.test(p.$('status').textContent), 'the reference cover letter opens in its own tab without a second request');
     ok(p.seen.items.length === before && p.$('answer1').value === 'Jane_Doe_Resume.pdf', 'the reference example is not attached and does not replace the tailored resume'); }
   { const boxes = [...p.w.document.querySelectorAll('.tailor-confirm input')];
     ok(boxes.map(b => b.value).join('|') === 'skill: Angular|skill: Kubernetes|certification: AWS Certified Solutions Architect', 'left-out skills and certifications can be confirmed, employers cannot: ' + boxes.map(b => b.value).join('|'));
