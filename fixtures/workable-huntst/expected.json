@@ -1,0 +1,162 @@
+[
+ {
+  "question": "Are you a Filipino citizen currently residing in the Philippines?",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 2
+ },
+ {
+  "question": "This role is offered under an Independent Contractor agreement, meaning you’ll be responsible for managing your own taxes, benefits, work equipment, and internet connection. You will need to provide your own computer. You will not be entitled to employee benefits such as paid leave or health insurance from the client. It is a full-time, dedicated role, so you will be expected to work exclusively with our client for the duration of the engagement. A reference check will be conducted as part of the hiring process. Are you comfortable proceeding under these terms?",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 2
+ },
+ {
+  "question": "If successful, can you reflect this engagement on your LinkedIn profile (clearly marked as “Independent Contractor”) and send a screenshot?",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 2
+ },
+ {
+  "question": "If you’re successful in moving forward, are you comfortable in providing a screenshot of your verified LinkedIn profile? This will be used for verification purposes and will also be cross-checked as part of our standard process.",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 2
+ },
+ {
+  "question": "As part of our standard process, we conduct character and HR reference checks, and in some cases, clients may also request an NBI or police clearance for verification purposes. Would you be comfortable completing these requirements and able to comply fully and truthfully if requested?",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 2
+ },
+ {
+  "question": "Do you authorise Hunt St Pty Ltd and the prospective client to contact your current employer or client to verify information relevant to your application, including your employment or engagement status, role, dates, experience and availability? If you select Yes, this verification may be conducted during the recruitment process without further notice to you. Your information will be handled in accordance with Hunt St’s Candidate Privacy Notice. You may withdraw your consent before the verification is conducted by contacting Hunt St.",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 2
+ },
+ {
+  "question": "f you select Yes, this verification may be conducted during the recruitment process without further notice to you. Your information will be handled in accordance with Hunt St’s Candidate Privacy Notice. You may withdraw your consent before the verification is conducted by contacting Hunt St.",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 2
+ },
+ {
+  "question": "First name",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Last name",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Email",
+  "type": "email",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Phone",
+  "type": "tel",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Address",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Resume",
+  "type": "file",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Please indicate your computer specifications and internet speed test results. (Example: Ryzen 5 / 100MBPS)",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "For our records, please provide your LinkedIn profile URL by pasting it in the space provided below.",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "How many years of commercial experience do you have with PHP, and which of Laravel and WordPress have you used?",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Which APIs or data formats have you integrated (REST, GraphQL, webhooks, JSON, XML, CSV), and with which database (MySQL or PostgreSQL)?",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Have you built anything with OpenAI or LLMs, and have you used TypeScript with React or Next.js commercially? Yes or no, with a one-line example.",
+  "type": "textarea",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Most importantly, please take a moment to read everything carefully and thoroughly. Thank you for your interest in applying. By indicating your full name, you confirm that all information provided throughout your application is true and accurate to the best of your knowledge, and that you agree to remain honest and transparent throughout the process.",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Resume import — Import resume from",
+  "type": "file",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ }
+]
