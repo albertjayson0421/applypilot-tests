@@ -1,0 +1,114 @@
+[
+ {
+  "question": "First name",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Last name",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Email",
+  "type": "email",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Phone",
+  "type": "tel",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Address (Optional)",
+  "type": "text",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Summary (Optional)[redacted]",
+  "type": "textarea",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Resume",
+  "type": "file",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Cover letter (Optional)[redacted]",
+  "type": "textarea",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Which area of AI do you mainly work in?",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "How many years of hands-on experience do you have working with AI, ML, data or automation?",
+  "type": "combobox",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Which tools, languages or platforms do you use most in your AI work? List your top 3–5. Type: Short answer · Required Example answer: Python, LangChain, OpenAI API, Pinecone, AWS[redacted]",
+  "type": "textarea",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Tell us about one AI project you've built or contributed to. What problem did it solve, what was your role, and what tools did you use?[redacted]",
+  "type": "textarea",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Please share a link to your GitHub, portfolio, Hugging Face, Kaggle or a live project demo, if you have one.[redacted]",
+  "type": "textarea",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Resume import — Import resume from",
+  "type": "file",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 0
+ }
+]
