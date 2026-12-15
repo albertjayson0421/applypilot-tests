@@ -48,17 +48,25 @@ const B = `<form>
   p.w.document.querySelector('[data-tab=memory],#tabmemory')?.click();
   ok(p.$('answerlist').querySelectorAll('.memory-record').length === 4, 'Knowledge tab lists the saved answers');
 
+  const row = [...p.$('answerlist').querySelectorAll('.memory-record')].find(r => /computer specifications/.test(r.textContent));
+  [...row.querySelectorAll('button')].find(b => b.textContent === 'Edit').click(); await wait(30);
+  const ta = row.querySelector('textarea'); ok(!!ta && ta.value === 'Ryzen 5 / 100MBPS', 'Edit opens the saved answer in a text box');
+  ta.value = 'Ryzen 7 / 300MBPS'; [...row.querySelectorAll('button')].find(b => b.textContent === 'Save').click(); await p.idle();
+  ok(Object.values(store.memory.answers).find(x => /computer/.test(x.q)).v === 'Ryzen 7 / 300MBPS' && /Saved answer updated/.test(p.$('status').textContent), 'Save stores the edited answer');
+  const row2 = [...p.$('answerlist').querySelectorAll('.memory-record')].find(r => /Notice period/.test(r.textContent));
+  [...row2.querySelectorAll('button')].find(b => b.textContent === 'Edit').click(); await wait(30); row2.querySelector('textarea').value = '1 month'; [...row2.querySelectorAll('button')].find(b => b.textContent === 'Save').click(); await p.idle();
+
   aiCalls = 0; p = await panel(B, 'https://careers.other.com/job/77/apply');
   p.$('generate').click(); await p.idle();
   const v = q => p.$('answer' + p.idx(q)).value, f = p.w.eval('fields');
-  ok(v('Please indicate') === 'Ryzen 5 / 100MBPS' && v('How many years') === '8 years, Laravel and WordPress', 'text answers are reused on another site (leading * and missing full stop ignored)');
-  ok(f[p.idx('Notice period')].options.find(o => o.value === v('Notice period'))?.label === '2 weeks', 'dropdown reuses the same label although values and order differ');
+  ok(v('Please indicate') === 'Ryzen 7 / 300MBPS' && v('How many years') === '8 years, Laravel and WordPress', 'text answers are reused on another site (leading * and missing full stop ignored)');
+  ok(f[p.idx('Notice period')].options.find(o => o.value === v('Notice period'))?.label === '1 month', 'dropdown reuses the edited choice although values and order differ');
   ok(f[p.idx('Are you a Filipino')].options.find(o => o.value === v('Are you a Filipino'))?.label === 'Yes', 'radio reuses "Yes" although the order is reversed');
   ok(!v('Why do you want') && !v('Preferred shift'), 'job-specific and unseen questions are not answered from memory');
   ok(/Reused your saved answer/.test(p.$('answer' + p.idx('Please indicate')).parentElement.querySelector('.note').textContent), 'card says the answer was reused');
   p.$('approveall').click(); await wait(100); p.$('fill').click(); await p.idle();
   const d = p.site.document;
-  ok(d.getElementById('a2').value === 'Ryzen 5 / 100MBPS' && d.getElementById('d2').value === 'x8' && d.querySelector('input[name=zz][value="1"]').checked, 'reused answers fill the second form correctly');
+  ok(d.getElementById('a2').value === 'Ryzen 7 / 300MBPS' && d.getElementById('d2').value === 'x9' && d.querySelector('input[name=zz][value="1"]').checked, 'reused answers fill the second form correctly');
 
   store.settings.smartLearning = false; delete store.memory; p = await panel(A, 'https://jobs.example.com/apply/1');
   p.set('Please indicate', 'Ryzen 5'); p.$('approveall').click(); await wait(100); p.$('fill').click(); await p.idle();
