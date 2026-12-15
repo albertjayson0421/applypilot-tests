@@ -40,6 +40,14 @@
   "options": 0
  },
  {
+  "question": "Why are you interested in working at Tether? *",
+  "type": "file",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
   "question": "Have you worked with peer-to-peer (P2P) systems or applications before? Please briefly describe your P2P experience and the technologies or protocols you worked with",
   "type": "textarea",
   "required": false,

@@ -3,7 +3,7 @@ const puppeteer = require('puppeteer-core'); const fs = require('fs'), path = re
 const { fn } = require('./lib/page');
 const URL_ = process.env.FORM_URL || 'https://www.comeet.com/jobs/brightdata/88.007/experienced-backend-javascript-developer---worldwide/2B.E5F';
 let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c) bad++; };
-(async () => {
+const once = async () => {
   const b = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, userDataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'ap-')), args: ['--no-first-run'] });
   try {
     const p = await b.newPage(); await p.setUserAgent((await b.userAgent()).replace('HeadlessChrome', 'Chrome')); await p.setViewport({ width: 1400, height: 1000 });
@@ -32,5 +32,6 @@ let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c)
     ok(res[0] === 'Filled' && /philippines/i.test(st.country) && st.dial === '+63', 'country chosen from the real list (00 prefix)');
     ok(await fr.evaluate(() => document.querySelector('.iti__selected-country').getAttribute('aria-expanded') !== 'true'), 'country list closed');
   } finally { await b.close(); }
-  process.exitCode = bad ? 1 : 0;
-})().catch(e => { console.error('ERR', e.message); process.exit(2); });
+};
+// The embedded form sometimes reloads its frame mid-test; that is the site, not the extension: retry once.
+(async () => { try { await once(); } catch (e) { if (!/detached/i.test(e.message)) throw e; console.log('frame reloaded by the site; retrying once'); bad = 0; await once(); } process.exitCode = bad ? 1 : 0; })().catch(e => { console.error('ERR', e.message); process.exit(2); });
