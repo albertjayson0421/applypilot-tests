@@ -1,0 +1,96 @@
+// Tailored resume and cover letter (v0.4.91): one AI request per job writes both files as PDFs, following the uploaded prompt file
+// for style. Facts come from the profile only: unknown skills, certifications and employers are removed in code, and a file with
+// figures that the profile does not contain is held for the user's own approval.
+const { JSDOM } = require('jsdom'); const fs = require('fs'); const path = require('path');
+const dir = require('./ext'); const { page } = require('./lib/page');
+const T = require(path.join(dir, 'tailor.js'));
+let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c) bad++; };
+const html = fs.readFileSync(path.join(dir, 'panel.html'), 'utf8').replace(/<script[^>]*><\/script>/g, '');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const FORM = `<form><label for="a">First name</label><input id="a" required>
+<label for="cv">Resume</label><input id="cv" type="file" required>
+<label for="cl">Cover letter</label><input id="cl" type="file"></form>`;
+const PROFILE = { info: 'Full name: Jane Doe\nFirst name: Jane\nEmail: jane@example.com\nPhone: +1 555 010 0000',
+  resume: 'Senior Engineer | Acme Corp | Jan 2020 – Aug 2024\nBuilt React and Node.js services with PostgreSQL for 18,000 daily users; cut load time by 50%.\nBSc IT | State University | 2011 – 2015' };
+const JD = 'Senior Full Stack Engineer at Hooli. ' + 'We need React, Node.js, Kubernetes and an AWS certification. '.repeat(6);
+const ANSWER = (extra = '') => JSON.stringify({ title: 'Senior Full Stack Engineer', summary: 'With React and Node.js experience at Acme Corp, I build services for 18,000 daily users.' + extra,
+  skills: [{ category: 'Frontend', items: ['React', 'Angular'] }, { category: 'Cloud', items: ['Kubernetes'] }],
+  experience: [{ title: 'Senior Engineer', company: 'Acme Corp', dates: 'Jan 2020 – Aug 2024', location: '', overview: 'Internal platform.', bullets: ['Built **React** and Node.js services, cutting load time by **50%**.'] },
+    { title: 'CTO', company: 'Initech', dates: '2019', location: '', overview: '', bullets: ['Led everything.'] }],
+  education: [{ degree: 'BSc IT', school: 'State University', dates: '2011 – 2015', location: '' }], certifications: ['AWS Certified Solutions Architect'], languages: [],
+  coverLetter: 'Dear Hiring Team,\n\nAt Acme Corp I built React services.\n\nSincerely,\nJane Doe', company: 'Hooli', gaps: ['Kubernetes'] });
+const SAVED = { name: 'saved-resume.pdf', size: 4, type: 'application/pdf', lastModified: 1, base64: 'JVBERg==' };
+async function panel({ tailor, jd = JD, answer = ANSWER() }) {
+  const w = new JSDOM(html, { url: 'chrome-extension://x/panel.html', runScripts: 'dangerously', pretendToBeVisual: true }).window;
+  w.Element.prototype.scrollIntoView = () => {};
+  const store = { settings: { endpoint: 'https://openrouter.ai/api/v1/chat/completions', model: 'paid/model', key: 'k', consent: true }, profile: PROFILE, memory: { facts: {}, knowledge: [] }, jd, resumeAttachment: SAVED, ...(tailor ? { tailor } : {}) };
+  const site = page(FORM, 'https://jobs.example.com/apply/42'); const tabObj = { id: 1, url: 'https://jobs.example.com/apply/42' };
+  const seen = { tailorCalls: 0, sent: null, items: [] };
+  w.fetch = async (url, opt) => { const m = JSON.parse(opt.body).messages; let content;
+    if (/^You tailor/.test(m[0].content)) { seen.tailorCalls++; seen.sent = JSON.parse(m[1].content); content = answer; }
+    else content = JSON.stringify(JSON.parse(m[1].content).fields.map(f => ({ id: f.id, value: 'x' })));
+    return { ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content } }] }) }; };
+  w.chrome = { storage: { local: { get: async k => { const r = {}; for (const x of [].concat(k || Object.keys(store))) if (x in store) r[x] = store[x]; return r; }, set: async o => Object.assign(store, o), remove: async () => {}, setAccessLevel: () => {} }, onChanged: { addListener: () => {} } },
+    permissions: { contains: async () => true, request: async () => true }, tabs: { query: async () => [tabObj], create: async () => {} },
+    scripting: { executeScript: async ({ func, args = [] }) => { for (const a of args.flat(2)) if (a && typeof a === 'object' && a.attachment) seen.items.push(a); return [{ frameId: 0, result: await site.eval('(' + func.toString() + ')')(...args) }]; } }, runtime: { getManifest: () => ({ version: '9.9.9' }) } };
+  w.addEventListener('error', e => console.log('script error:', e.message));
+  for (const f of ['memory.js', 'joblinks.js', 'search.js', 'tailor.js', 'panel.js']) { const s = w.document.createElement('script'); s.textContent = fs.readFileSync(path.join(dir, f), 'utf8'); w.document.body.append(s); }
+  const $ = id => w.document.getElementById(id); const idle = async () => { await wait(80); for (let i = 0; i < 600 && !$('spinner').hidden; i++) await wait(50); };
+  await wait(300); $('scan').click(); await idle();
+  const card = (re) => [...w.document.querySelectorAll('#fields > *')].find(c => re.test(c.textContent));
+  return { w, $, idle, seen, store, card };
+}
+const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I possess all the certifications required by the JD. Generate project descriptions.' };
+(async () => {
+  // Code-level fact check
+  const r = T.buildTailored('```json\n' + ANSWER(' I have 12 years of experience.') + '\n```', PROFILE, []);
+  ok(r.removed.join('|') === 'skill: Angular|skill: Kubernetes|certification: AWS Certified Solutions Architect|employer: Initech', 'skills, certification and employer missing from the profile are removed: ' + r.removed.join('|'));
+  ok(r.figures.join() === '12' && !r.figures.includes('50') && !r.figures.includes('18000'), 'a figure missing from the profile is reported, profile figures are not: ' + r.figures);
+  ok(r.data.experience.length === 1 && r.data.skills.length === 1 && r.data.skills[0].items.join() === 'React', 'only supported content stays in the resume');
+  const pdf = Buffer.from(r.resume.base64, 'base64').toString('latin1');
+  ok(pdf.startsWith('%PDF-1.4') && pdf.trimEnd().endsWith('%%EOF') && r.resume.type === 'application/pdf' && r.resume.size === pdf.length, 'resume is a PDF record');
+  ok(/\(JANE DOE\)/.test(pdf) && pdf.includes('Acme Corp') && !pdf.includes('Initech') && !pdf.includes('Angular') && !pdf.includes('AWS Certified'), 'PDF text holds the kept content only');
+  { const start = Number(pdf.match(/startxref\n(\d+)/)[1]); const offs = [...pdf.slice(start).matchAll(/(\d{10}) 00000 n /g)].map(m => Number(m[1]));
+    ok(pdf.slice(start, start + 4) === 'xref' && offs.length > 5 && offs.every((o, i) => pdf.slice(o).startsWith((i + 1) + ' 0 obj')), 'PDF cross-reference table points at every object'); }
+  ok(r.cover && Buffer.from(r.cover.base64, 'base64').toString('latin1').includes('Dear Hiring Team,'), 'cover letter PDF holds the letter');
+  { let e = ''; try { T.buildTailored('sorry, no', PROFILE, []); } catch (x) { e = x.message; } ok(/JSON/.test(e), 'an answer without JSON is an error: ' + e); }
+
+  // Panel: one click generates, tailors and attaches
+  let p = await panel({ tailor: { on: true, prompt: PROMPT } });
+  p.$('generate').click(); await p.idle();
+  let note = p.w.document.body.textContent;
+  p.$('generatefill').click(); await p.idle();
+  ok(p.seen.tailorCalls === 1 && p.seen.sent.styleRules === PROMPT.text && p.seen.sent.jobDescription === JD && p.seen.sent.profile.resume === PROFILE.resume, 'one tailoring request carries the prompt file, the profile and the job description');
+  ok(/Tailored for this job\. Left out because your profile does not show it: skill: Angular/.test(note), 'the card says what was left out');
+  const sent = Object.fromEntries(p.seen.items.map(a => [a.question.replace(/\W/g, ''), a.attachment]));
+  ok(sent.Resume?.name === 'Jane_Doe_Resume.pdf' && sent.Resume.base64.startsWith('JVBERi0'), 'the tailored resume PDF is what Fill attaches: ' + sent.Resume?.name);
+  ok(sent.Coverletter?.name === 'Jane_Doe_Cover_Letter.pdf', 'the tailored cover letter is attached to the cover letter field: ' + sent.Coverletter?.name);
+  ok([...p.w.document.querySelectorAll('button')].filter(b => /^View tailored (resume|cover letter)$/.test(b.textContent)).length === 2, 'each tailored file has a View button');
+  p.$('generate').click(); await p.idle();
+  ok(p.seen.tailorCalls === 1, 'the same job description is not tailored twice');
+
+  // A figure that is not in the profile holds the file back
+  p = await panel({ tailor: { on: true, prompt: PROMPT }, answer: ANSWER(' I raised throughput by 37%.') });
+  p.$('generatefill').click(); await p.idle();
+  ok(/Not found in your profile, so view the file and tick Approve yourself: figures 37/.test(p.w.document.body.textContent), 'unsupported figure is named on the card');
+  ok(!p.seen.items.some(a => a.attachment.name === 'Jane_Doe_Resume.pdf'), 'a file with an unsupported figure is not attached by the one-click fill');
+
+  // Off, or prerequisites missing: the saved file is used
+  p = await panel({});
+  p.$('generatefill').click(); await p.idle();
+  ok(p.seen.tailorCalls === 0 && p.seen.items.some(a => a.attachment.name === 'saved-resume.pdf'), 'tailoring off: no request, saved resume attached');
+  p = await panel({ tailor: { on: true, prompt: PROMPT }, jd: '' });
+  p.$('generate').click(); await p.idle(); note = p.w.document.body.textContent;
+  p.$('generatefill').click(); await p.idle();
+  ok(p.seen.tailorCalls === 0 && /Not tailored: add the job description\. The saved file is used\./.test(note) && p.seen.items.some(a => a.attachment.name === 'saved-resume.pdf'), 'no job description: not tailored, saved resume attached');
+  p = await panel({ tailor: { on: true, prompt: PROMPT }, answer: 'I cannot do that' });
+  p.$('generate').click(); await p.idle(); note = p.w.document.body.textContent;
+  p.$('generatefill').click(); await p.idle();
+  ok(/Tailoring failed \(Tailoring: the model did not return JSON\)\. The saved file is used\./.test(note) && p.seen.items.some(a => a.attachment.name === 'saved-resume.pdf'), 'failed tailoring falls back to the saved resume and says so');
+
+  // Profile page: switch and prompt file are saved
+  p = await panel({});
+  p.$('tailorOn').checked = true; p.$('tailorOn').dispatchEvent(new p.w.Event('change')); await wait(50);
+  ok(p.store.tailor?.on === true, 'the switch is saved');
+  process.exit(bad ? 1 : 0);
+})();
