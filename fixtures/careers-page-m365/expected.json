@@ -1,0 +1,50 @@
+[
+ {
+  "question": "What is your full name?*",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Resume*",
+  "type": "file",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Add cover letter*",
+  "type": "textarea",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "What is your phone number?*",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "What is your email address?*",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "I agree to the terms and conditions & privacy policy",
+  "type": "checkbox",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 2
+ }
+]

@@ -61,7 +61,7 @@ async function capture(url, click) {
   const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
   fs.writeFileSync(file, JSON.stringify(fields, null, 1) + '\n');
   if (opt('accept') && meta.knownIssue) { delete meta.knownIssue; fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2) + '\n'); console.log('knownIssue cleared.'); }
-  console.log(`${name}: ${fields.length} fields scanned with v${version} (${meta.url})${meta.truncated ? ' [form copy truncated]' : ''}${meta.shadowHosts ? ' [' + meta.shadowHosts + ' shadow DOM hosts not copied]' : ''}`);
+  console.log(`${name}: ${fields.length} fields scanned with v${version} (${meta.url})${meta.truncated ? ' [form copy truncated]' : ''}${meta.shadowHosts ? ' [' + meta.shadowHosts + ' shadow DOM hosts]' : ''}`);
   console.log(fields.map(show).join('\n'));
   if (old) console.log(`expected.json updated (was ${old.length} fields).`);
   console.log('Review the list above. If a field is wrong, edit fixtures/' + name + '/expected.json to the correct result.');
