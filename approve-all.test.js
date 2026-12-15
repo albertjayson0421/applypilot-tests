@@ -9,7 +9,7 @@ mk(0,{value:'a@b.c'});mk(1,{value:'Philippines'});mk(2,{disabled:true,value:''})
 let bad=0;const okk=(c,n)=>{console.log(c?'PASS':'FAIL',n);if(!c)bad++;};
 approveAll(true);
 const ok=[els.approve0.checked,els.approve1.checked,!els.approve2.checked,!els.approve3.checked,!els.approve5.checked,!els.approve6.checked,answers[0].approved===true].every(Boolean);
-okk(msg==='Approved 2 · 2 skipped (no answer) · 1 need individual approval · 1 manual only · 1 already filled on site · Click Fill approved answers.','summary message');okk(ok,'only eligible rows approved');
+okk(msg==='Approved 2 · 2 skipped (no answer) · 1 sensitive not approved yet (tick each, or use the "Approve sensitive answers too" button) · 1 manual only · 1 already filled on site · Click Fill approved answers.','summary message');okk(ok,'only eligible rows approved');
 els.approve3.checked=true;approveAll(false);
 okk(msg==='Unapproved all answers','unapprove message');okk(!Object.keys(els).some(k=>k.startsWith('approve')&&els[k].checked),'unapprove clears all');
 process.exit(bad?1:0);

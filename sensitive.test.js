@@ -33,6 +33,9 @@ async function panel(fillSensitive, lost) {
   ok(p.site.document.getElementById('fn').value === 'Jane Doe' && p.site.document.getElementById('g').value === '' && p.site.document.getElementById('n').value === '', 'off: only the ordinary field is filled');
   p.$('approve' + p.idx('Nationality')).click(); await wait(50); p.$('fill').click(); await wait(1500);
   ok(p.site.document.getElementById('n').value === 'Filipino' && p.site.document.getElementById('g').value === '', 'off: the typed sensitive answer fills once it is individually approved');
+  const b = p.$('approvesensitive'); ok(!b.hidden && b.textContent === 'Approve 1 sensitive answer too', 'off: a button offers to approve the remaining sensitive answer (' + b.textContent + ')');
+  b.click(); await wait(50); ok(p.$('approve' + p.idx('Gender')).checked && b.hidden, 'off: the button approves it and then hides');
+  p.$('fill').click(); await wait(1500); ok(p.site.document.getElementById('g').value === 'Male', 'off: the sensitive dropdown fills after the one-click approval');
 
   p = await panel(true);
   ok(p.$('fillSensitive').checked, 'setting is shown as on');
