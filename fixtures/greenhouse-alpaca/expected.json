@@ -1,0 +1,114 @@
+[
+ {
+  "question": "First Name*",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Last Name*",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Email*",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Country*",
+  "type": "combobox",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Phone*",
+  "type": "tel",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Location (City)*",
+  "type": "combobox",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Cover Letter",
+  "type": "file",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Github/Gitlab Profile URL*",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "LinkedIn Profile",
+  "type": "text",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Which location and timezone will you be working from? *",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Gender",
+  "type": "combobox",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Are you Hispanic/Latino?",
+  "type": "combobox",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Please identify your race",
+  "type": "combobox",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Veteran Status",
+  "type": "combobox",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 0
+ }
+]
