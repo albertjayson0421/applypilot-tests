@@ -1,0 +1,74 @@
+[
+ {
+  "question": "Check Yes or No to indicate your agreement to receive text message updates from Wingz, Inc. regarding your job application. Frequency may vary. Message and data rates may apply. Reply HELP for assistance. Reply STOP to opt out of future messaging.",
+  "type": "radio",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 2
+ },
+ {
+  "question": "Résumé*",
+  "type": "file",
+  "required": true,
+  "existing": true,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "First name",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Last name",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Email",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Phone number",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Location",
+  "type": "combobox",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "LinkedIn Link",
+  "type": "text",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Cover letter",
+  "type": "file",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 0
+ }
+]
