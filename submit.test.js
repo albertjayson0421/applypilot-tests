@@ -36,8 +36,13 @@ async function panel(FORM, answer) {
   ok(/^Clicked "Submit application"/.test(p.st()) && !/submitted successfully/i.test(p.st()), 'status reports the click without claiming success: ' + p.st());
 
   p = await panel(one, false); p.$('scan').click(); await p.idle(); p.$('submitapp').click(); await p.idle();
-  ok(p.asked.length === 1 && /field\(s\) on the website look empty/.test(p.asked[0]), 'confirmation warns about an empty required field');
+  ok(!p.asked.length && !p.clicks.length && /Submit blocked/.test(p.st()) && /First name/.test(p.st()), 'empty required field: blocked without a dialog, field named: ' + p.st().replace(/\n/g, ' | '));
+  ok(!p.$('submitanyway').hidden, 'Submit anyway is offered after a block');
+  p.$('submitanyway').click(); await p.idle();
+  ok(p.asked.length === 1 && /SUBMIT ANYWAY/.test(p.asked[0]) && /First name/.test(p.asked[0]), 'Submit anyway still asks, with the incomplete fields listed');
   ok(!p.clicks.length && /cancelled/i.test(p.st()), 'cancelled: nothing is clicked');
+  p = await panel(one, true); p.$('scan').click(); await p.idle(); p.$('submitapp').click(); await p.idle(); p.$('submitanyway').click(); await p.idle();
+  ok(JSON.stringify(p.clicks) === '["Submit application"]', 'Submit anyway + confirm clicks once');
 
   p = await panel(form('<button type="submit" aria-disabled="true">Apply</button>'), true); p.$('scan').click(); await p.idle(); p.$('submitapp').click(); await p.idle();
   ok(!p.clicks.length && !p.asked.length && /disabled/.test(p.st()), 'disabled site button: not clicked');
