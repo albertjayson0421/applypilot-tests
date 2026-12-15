@@ -23,15 +23,17 @@ const SAVED = { name: 'saved-resume.pdf', size: 4, type: 'application/pdf', last
 async function panel({ tailor, jd = JD, answer = ANSWER() }) {
   const w = new JSDOM(html, { url: 'chrome-extension://x/panel.html', runScripts: 'dangerously', pretendToBeVisual: true }).window;
   w.Element.prototype.scrollIntoView = () => {};
+  w.URL.createObjectURL = () => 'blob:test'; // not in jsdom
   const store = { settings: { endpoint: 'https://openrouter.ai/api/v1/chat/completions', model: 'paid/model', key: 'k', consent: true }, profile: PROFILE, memory: { facts: {}, knowledge: [] }, jd, resumeAttachment: SAVED, ...(tailor ? { tailor } : {}) };
   const site = page(FORM, 'https://jobs.example.com/apply/42'); const tabObj = { id: 1, url: 'https://jobs.example.com/apply/42' };
-  const seen = { tailorCalls: 0, sent: null, items: [] };
+  const seen = { refCalls: 0, opened: [], tailorCalls: 0, sent: null, items: [] };
   w.fetch = async (url, opt) => { const m = JSON.parse(opt.body).messages; let content;
-    if (/^You tailor/.test(m[0].content)) { seen.tailorCalls++; seen.sent = JSON.parse(m[1].content); content = answer; }
+    if (/^You write a REFERENCE EXAMPLE/.test(m[0].content)) { seen.refCalls++; content = answer; }
+    else if (/^You tailor/.test(m[0].content)) { seen.tailorCalls++; seen.sent = JSON.parse(m[1].content); content = answer; }
     else content = JSON.stringify(JSON.parse(m[1].content).fields.map(f => ({ id: f.id, value: 'x' })));
     return { ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content } }] }) }; };
   w.chrome = { storage: { local: { get: async k => { const r = {}; for (const x of [].concat(k || Object.keys(store))) if (x in store) r[x] = store[x]; return r; }, set: async o => Object.assign(store, o), remove: async () => {}, setAccessLevel: () => {} }, onChanged: { addListener: () => {} } },
-    permissions: { contains: async () => true, request: async () => true }, tabs: { query: async () => [tabObj], create: async () => {} },
+    permissions: { contains: async () => true, request: async () => true }, tabs: { query: async () => [tabObj], create: async (o) => { seen.opened.push(o.url); } },
     scripting: { executeScript: async ({ func, args = [] }) => { for (const a of args.flat(2)) if (a && typeof a === 'object' && a.attachment) seen.items.push(a); return [{ frameId: 0, result: await site.eval('(' + func.toString() + ')')(...args) }]; } }, runtime: { getManifest: () => ({ version: '9.9.9' }) } };
   w.addEventListener('error', e => console.log('script error:', e.message));
   for (const f of ['memory.js', 'joblinks.js', 'search.js', 'tailor.js', 'panel.js']) { const s = w.document.createElement('script'); s.textContent = fs.readFileSync(path.join(dir, f), 'utf8'); w.document.body.append(s); }
@@ -53,6 +55,9 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
   { const start = Number(pdf.match(/startxref\n(\d+)/)[1]); const offs = [...pdf.slice(start).matchAll(/(\d{10}) 00000 n /g)].map(m => Number(m[1]));
     ok(pdf.slice(start, start + 4) === 'xref' && offs.length > 5 && offs.every((o, i) => pdf.slice(o).startsWith((i + 1) + ' 0 obj')), 'PDF cross-reference table points at every object'); }
   ok(r.cover && Buffer.from(r.cover.base64, 'base64').toString('latin1').includes('Dear Hiring Team,'), 'cover letter PDF holds the letter');
+  { const ref = T.buildReference(ANSWER(' I have 12 years of experience.'), PROFILE, []); const t = Buffer.from(ref.file.base64, 'base64').toString('latin1');
+    ok(ref.file.name === 'REFERENCE_EXAMPLE_not_for_submission.pdf' && (t.match(/REFERENCE EXAMPLE - NOT FOR SUBMISSION/g) || []).length === 2 * (t.match(/\/Type \/Page /g) || []).length, 'reference example is marked at the top and bottom of every page');
+    ok(t.includes('NOT IN YOUR PROFILE') && ref.missing.includes('skill: Kubernetes') && ref.missing.includes('employer: Initech') && ref.missing.includes('figures 12') && t.includes('Initech'), 'reference example keeps the content and lists what the profile does not show: ' + ref.missing.join('|')); }
   { let e = ''; try { T.buildTailored('sorry, no', PROFILE, []); } catch (x) { e = x.message; } ok(/JSON/.test(e), 'an answer without JSON is an error: ' + e); }
 
   // Panel: one click generates, tailors and attaches
@@ -71,6 +76,10 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
   ok([...p.w.document.querySelectorAll('button')].filter(b => /^View tailored (resume|cover letter)$/.test(b.textContent)).length === 2, 'each tailored file has a View button');
   p.$('generate').click(); await p.idle();
   ok(p.seen.tailorCalls === 1, 'the same job description is not tailored twice');
+  { const b = [...p.w.document.querySelectorAll('button')].find(x => /^View reference example/.test(x.textContent)); const before = p.seen.items.length;
+    b.click(); await p.idle();
+    ok(p.seen.refCalls === 1 && p.seen.opened.length === 1 && /Reference example opened/.test(p.$('status').textContent), 'the reference example takes one request and opens in a tab');
+    ok(p.seen.items.length === before && p.$('answer1').value === 'Jane_Doe_Resume.pdf', 'the reference example is not attached and does not replace the tailored resume'); }
   { const boxes = [...p.w.document.querySelectorAll('.tailor-confirm input')];
     ok(boxes.map(b => b.value).join('|') === 'skill: Angular|skill: Kubernetes|certification: AWS Certified Solutions Architect', 'left-out skills and certifications can be confirmed, employers cannot: ' + boxes.map(b => b.value).join('|'));
     boxes[1].checked = true; p.w.document.querySelector('.tailor-confirm button').click(); await p.idle();
