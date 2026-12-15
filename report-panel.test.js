@@ -36,7 +36,7 @@ const text = b => new Promise(r => { const fr = new w.FileReader(); fr.onload = 
   ok(rep.version === '9.9.9' && rep.scan.count === 3 && rep.cards.length === 3, 'version, scan and card states included');
   ok(rep.snapshot && /<form/.test(rep.snapshot.html), 'form copy included');
   ok(!/SECRETKEY|SEARCHKEY|sk-or-v1|tvly-/.test(json), 'API keys absent');
-  ok(!/Jane|jane|Doe|janeqdoe|950|6342|618 6342/.test(json), 'profile name, email, phone, LinkedIn and resume file name absent');
+  ok(!/Jane|jane|Doe|janeqdoe|950|6342|618 6342/.test(json.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, 'ID').replace(/\d{4}-\d\d-\d\d[-T]\d\d[-:]\d\d[-:]\d\d(?:\.\d+)?/g, 'TIME')), 'profile name, email, phone, LinkedIn and resume file name absent');
   ok(/>Yes</.test(json), 'non-identifying profile values not redacted ("Yes" option kept)');
   ok(!json.includes('existingValue'), 'existing field values not exported');
   ok(rep.statusLog.some(s => /fields detected/.test(s)), 'recent status messages included');

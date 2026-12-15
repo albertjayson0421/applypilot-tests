@@ -60,5 +60,10 @@ async function panel(FORMHTML, onSubmit) {
   p = await panel(FORM('<p>Thank you for applying to Acme. Fill in the form below.</p>'), site => setTimeout(() => { site.document.querySelector('form').remove(); }, 300));
   p.$('jd').value = 'Some JD'; p.$('scan').click(); await p.idle(); p.$('generatefill').click(); await p.idle(); p.$('submitapp').click(); await p.idle();
   ok(p.clicks() === 1 && !/Submitted successfully/.test(p.st()) && p.$('fields').children.length === 2, 'confirmation wording that was already on the page before the click does not count: nothing is cleared');
+  // v0.4.73 (Workable): an old notice is on the page before the click and the confirmation arrives several seconds later.
+  p = await panel(FORM('<section role="alert">Autofill completed! Please review the information we have filled in below.</section>'), site => setTimeout(() => { site.document.body.innerHTML = '<main><h3>Thank you!</h3><div role="status"><h3>Your application has been submitted successfully.</h3></div></main>'; }, 6000));
+  p.$('jd').value = 'Some JD'; p.$('scan').click(); await p.idle(); p.$('generatefill').click(); await p.idle(); p.$('submitapp').click(); await p.idle();
+  console.log('status:', p.st().replace(/\n/g, ' | '));
+  ok(/^Submitted successfully/.test(p.st()) && !/Autofill completed/.test(p.st()) && !p.$('fields').children.length, 'slow confirmation with an old notice on the page: success is detected and data cleared');
   console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
