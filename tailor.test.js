@@ -60,19 +60,27 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
   p.$('generate').click(); await p.idle();
   let note = p.w.document.body.textContent;
   p.$('generatefill').click(); await p.idle();
+  ok(!p.seen.items.some(a => /^Jane_Doe/.test(a.attachment.name)), 'one-click fill does not attach a tailored file before the user has approved it');
+  ok(/View the file, then tick Approve for filling\./.test(note), 'the card asks the user to view and approve');
+  p.$('approve1').checked = true; p.$('approve2').checked = true; p.$('fill').click(); await p.idle();
   ok(p.seen.tailorCalls === 1 && p.seen.sent.styleRules === PROMPT.text && p.seen.sent.jobDescription === JD && p.seen.sent.profile.resume === PROFILE.resume, 'one tailoring request carries the prompt file, the profile and the job description');
-  ok(/Tailored for this job\. Left out because your profile does not show it: skill: Angular/.test(note), 'the card says what was left out');
+  ok(/Tailored for this job\. View the file, then tick Approve for filling\. Left out because your profile does not show it: skill: Angular/.test(note), 'the card says what was left out');
   const sent = Object.fromEntries(p.seen.items.map(a => [a.question.replace(/\W/g, ''), a.attachment]));
   ok(sent.Resume?.name === 'Jane_Doe_Resume.pdf' && sent.Resume.base64.startsWith('JVBERi0'), 'the tailored resume PDF is what Fill attaches: ' + sent.Resume?.name);
   ok(sent.Coverletter?.name === 'Jane_Doe_Cover_Letter.pdf', 'the tailored cover letter is attached to the cover letter field: ' + sent.Coverletter?.name);
   ok([...p.w.document.querySelectorAll('button')].filter(b => /^View tailored (resume|cover letter)$/.test(b.textContent)).length === 2, 'each tailored file has a View button');
   p.$('generate').click(); await p.idle();
   ok(p.seen.tailorCalls === 1, 'the same job description is not tailored twice');
+  { const boxes = [...p.w.document.querySelectorAll('.tailor-confirm input')];
+    ok(boxes.map(b => b.value).join('|') === 'skill: Angular|skill: Kubernetes|certification: AWS Certified Solutions Architect', 'left-out skills and certifications can be confirmed, employers cannot: ' + boxes.map(b => b.value).join('|'));
+    boxes[1].checked = true; p.w.document.querySelector('.tailor-confirm button').click(); await p.idle();
+    const left = [...p.w.document.querySelectorAll('.tailor-confirm input')].map(b => b.value).join('|');
+    ok(p.seen.tailorCalls === 2 && p.store.memory.knowledge.includes('Confirmed skill: Kubernetes') && left === 'skill: Angular|certification: AWS Certified Solutions Architect', 'a confirmed skill is saved in Memory and kept after the rewrite: ' + left); }
 
   // A figure that is not in the profile holds the file back
   p = await panel({ tailor: { on: true, prompt: PROMPT }, answer: ANSWER(' I raised throughput by 37%.') });
   p.$('generatefill').click(); await p.idle();
-  ok(/Not found in your profile, so view the file and tick Approve yourself: figures 37/.test(p.w.document.body.textContent), 'unsupported figure is named on the card');
+  ok(/Not found in your profile, check these in the file: figures 37/.test(p.w.document.body.textContent), 'unsupported figure is named on the card');
   ok(!p.seen.items.some(a => a.attachment.name === 'Jane_Doe_Resume.pdf'), 'a file with an unsupported figure is not attached by the one-click fill');
 
   // Off, or prerequisites missing: the saved file is used
