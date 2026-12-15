@@ -20,7 +20,7 @@ const ANSWER = (extra = '') => JSON.stringify({ title: 'Senior Full Stack Engine
   education: [{ degree: 'BSc IT', school: 'State University', dates: '2011 – 2015', location: '' }], certifications: ['AWS Certified Solutions Architect'], languages: [],
   coverLetter: 'Dear Hiring Team,\n\nAt Acme Corp I built React services.\n\nSincerely,\nJane Doe', company: 'Hooli', gaps: ['Kubernetes'] });
 const SAVED = { name: 'saved-resume.pdf', size: 4, type: 'application/pdf', lastModified: 1, base64: 'JVBERg==' };
-async function panel({ tailor, jd = JD, answer = ANSWER() }) {
+async function panel({ tailor, jd = JD, answer = ANSWER(), refAnswer = answer }) {
   const w = new JSDOM(html, { url: 'chrome-extension://x/panel.html', runScripts: 'dangerously', pretendToBeVisual: true }).window;
   w.Element.prototype.scrollIntoView = () => {};
   w.URL.createObjectURL = () => 'blob:test'; // not in jsdom
@@ -28,7 +28,7 @@ async function panel({ tailor, jd = JD, answer = ANSWER() }) {
   const site = page(FORM, 'https://jobs.example.com/apply/42'); const tabObj = { id: 1, url: 'https://jobs.example.com/apply/42' };
   const seen = { refCalls: 0, opened: [], tailorCalls: 0, sent: null, items: [] };
   w.fetch = async (url, opt) => { const m = JSON.parse(opt.body).messages; let content;
-    if (/^You write a REFERENCE EXAMPLE/.test(m[0].content)) { seen.refCalls++; content = answer; }
+    if (/^You write a REFERENCE EXAMPLE/.test(m[0].content)) { seen.refCalls++; content = refAnswer; }
     else if (/^You tailor/.test(m[0].content)) { seen.tailorCalls++; seen.sent = JSON.parse(m[1].content); content = answer; }
     else content = JSON.stringify(JSON.parse(m[1].content).fields.map(f => ({ id: f.id, value: 'x' })));
     return { ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content } }] }) }; };
@@ -91,6 +91,13 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
     boxes[1].checked = true; p.w.document.querySelector('.tailor-confirm button').click(); await p.idle();
     const left = [...p.w.document.querySelectorAll('.tailor-confirm input')].map(b => b.value).join('|');
     ok(p.seen.tailorCalls === 2 && p.store.memory.knowledge.includes('Confirmed skill: Kubernetes') && left === 'skill: Angular|certification: AWS Certified Solutions Architect', 'a confirmed skill is saved in Memory and kept after the rewrite: ' + left); }
+
+  // Skills the reference example used can be confirmed from the card
+  p = await panel({ tailor: { on: true, prompt: PROMPT }, refAnswer: ANSWER().replace('"Kubernetes"]', '"Kubernetes", "Twilio"]') });
+  p.$('generate').click(); await p.idle();
+  [...p.w.document.querySelectorAll('button')].find(x => /^View reference resume/.test(x.textContent)).click(); await p.idle();
+  { const boxes = [...p.w.document.querySelectorAll('.tailor-confirm input')].map(b => b.value);
+    ok(boxes.includes('skill: Twilio') && boxes.includes('skill: Angular') && !boxes.some(x => /^employer|^figures/.test(x)), 'skills from the reference example join the confirm list: ' + boxes.join('|')); }
 
   // A figure that is not in the profile holds the file back
   p = await panel({ tailor: { on: true, prompt: PROMPT }, answer: ANSWER(' I raised throughput by 37%.') });
