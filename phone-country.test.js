@@ -58,5 +58,11 @@ const fillPhone = async (env, value, id = 'tel') => {
 
   env = setup(false); res = await fillPhone(env, '+63 950 618 6342', 'p3');
   ok(res === 'Filled' && env.d.getElementById('p3').value === '+63 950 618 6342', 'plain phone field unchanged (' + res + ')');
+
+  // A box pre-filled with only a dial code (Recruitee shows "+972" from the visitor's location) is a default, not an answer.
+  env = setup(false); env.d.getElementById('p3').value = '+972'; res = await fillPhone(env, '+63 950 618 6342', 'p3');
+  ok(res === 'Filled' && env.d.getElementById('p3').value === '+63 950 618 6342', 'dial-code-only default is replaced (' + res + ')');
+  env = setup(false); env.d.getElementById('p3').value = '+972 50 123 4567'; res = await fillPhone(env, '+63 950 618 6342', 'p3');
+  ok(res === 'Skipped existing value' && env.d.getElementById('p3').value === '+972 50 123 4567', 'a real existing number is still preserved (' + res + ')');
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(2); });

@@ -1,0 +1,90 @@
+[
+ {
+  "question": "Full name *",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Email address *",
+  "type": "email",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Phone number *",
+  "type": "tel",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "CV or resume *",
+  "type": "file",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Cover letter",
+  "type": "file",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Have you worked with peer-to-peer (P2P) systems or applications before? Please briefly describe your P2P experience and the technologies or protocols you worked with",
+  "type": "textarea",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Have you led engineering teams building consumer-facing products? If yes, briefly describe the product, team size, and your role.",
+  "type": "textarea",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Useful links (e.g. GitHub) *",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "What's your expected annual salary for this role? (in USD) *",
+  "type": "number",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Considering this is a remote role, from which country will you be working? *",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "How did you hear about this opportunity? *",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 7
+ }
+]
