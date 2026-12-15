@@ -6,7 +6,7 @@ const html = fs.readFileSync(path.join(dir, 'panel.html'), 'utf8').replace(/<scr
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function panel(fillSensitive, lost) {
   const w = new JSDOM(html, { url: 'chrome-extension://x/panel.html', runScripts: 'dangerously', pretendToBeVisual: true }).window;
-  const store = { settings: { endpoint: 'https://openrouter.ai/api/v1/chat/completions', model: 'paid/model', key: 'k', consent: true, fillSensitive }, profile: { info: '', resume: '' }, memory: { facts: {}, knowledge: [] } };
+  const store = { settings: { endpoint: 'https://openrouter.ai/api/v1/chat/completions', model: 'paid/model', key: 'k', consent: true, sensitiveFill: fillSensitive }, profile: { info: '', resume: '' }, memory: { facts: {}, knowledge: [] } };
   const site = page(`<form><label for="fn">Full name</label><input id="fn">
 <label for="g">Gender</label><select id="g"><option value="">Select…</option><option>Male</option><option>Female</option><option>Decline</option></select>
 <label for="n">Nationality</label><input id="n">
