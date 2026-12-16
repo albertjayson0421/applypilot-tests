@@ -99,6 +99,22 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
   { const boxes = [...p.w.document.querySelectorAll('.tailor-confirm input')].map(b => b.value);
     ok(boxes.includes('skill: Twilio') && boxes.includes('skill: Angular') && !boxes.some(x => /^employer|^figures/.test(x)), 'skills from the reference example join the confirm list: ' + boxes.join('|')); }
 
+  // The reference is used only after the user states that all of it is true
+  { const btn = () => p.w.document.querySelector('.tailor-all button'); const before = p.store.memory.knowledge.length;
+    ok(/The reference contains, beyond your profile: .*skill: Twilio/.test(p.w.document.querySelector('.tailor-all').textContent), 'the card lists what the reference adds beside the statement');
+    btn().click(); await p.idle();
+    ok(/Tick the statement first/.test(p.$('status').textContent) && p.store.memory.knowledge.length === before && p.$('answer1').value === 'Jane_Doe_Resume.pdf' && !!btn(), 'without the tick nothing is saved and the normal tailored resume stays');
+    const old = p.seen.opened.length; p.w.document.querySelector('.tailor-all input').checked = true; btn().click(); await p.idle();
+    const k = p.store.memory.knowledge;
+    ok(k.includes('Confirmed skill: Twilio') && k.some(x => /^Confirmed experience: .*Initech/.test(x)), 'with the tick the reference content is saved as verified knowledge');
+    ok(!btn() && !p.w.document.querySelector('.tailor-confirm') && ![...p.w.document.querySelectorAll('button')].some(x => /^View reference/.test(x.textContent)) && !p.$('approve1').checked, 'the reference controls go away and the file still waits for approval');
+    [...p.w.document.querySelectorAll('button')].find(x => /^View tailored resume$/.test(x.textContent)).click(); await p.idle();
+    p.$('generatefill').click(); await p.idle();
+    ok(!p.seen.items.some(a => /^Jane_Doe/.test(a.attachment.name)), 'the confirmed file is not attached before the user approves it');
+    p.$('approve1').checked = true; p.$('fill').click(); await p.idle();
+    const att = p.seen.items.find(a => a.attachment.name === 'Jane_Doe_Resume.pdf')?.attachment; const t = att ? Buffer.from(att.base64, 'base64').toString('latin1') : '';
+    ok(!!att && !/REFERENCE EXAMPLE|NOT IN YOUR PROFILE/.test(t) && t.includes('Twilio') && t.includes('Initech') && p.seen.tailorCalls === 1, 'after approval the confirmed reference is attached as a clean file with its content: ' + !!att); }
+
   // A figure that is not in the profile holds the file back
   p = await panel({ tailor: { on: true, prompt: PROMPT }, answer: ANSWER(' I raised throughput by 37%.') });
   p.$('generatefill').click(); await p.idle();
