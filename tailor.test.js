@@ -20,7 +20,7 @@ const ANSWER = (extra = '') => JSON.stringify({ title: 'Senior Full Stack Engine
   education: [{ degree: 'BSc IT', school: 'State University', dates: '2011 – 2015', location: '' }], certifications: ['AWS Certified Solutions Architect'], languages: [],
   coverLetter: 'Dear Hiring Team,\n\nAt Acme Corp I built React services.\n\nSincerely,\nJane Doe', company: 'Hooli', gaps: ['Kubernetes'] });
 const SAVED = { name: 'saved-resume.pdf', size: 4, type: 'application/pdf', lastModified: 1, base64: 'JVBERg==' };
-async function panel({ tailor, jd = JD, answer = ANSWER(), refAnswer = answer }) {
+async function panel({ tailor, jd = JD, answer = ANSWER(), refAnswer = answer, tailorNow = true }) {
   const w = new JSDOM(html, { url: 'chrome-extension://x/panel.html', runScripts: 'dangerously', pretendToBeVisual: true }).window;
   w.Element.prototype.scrollIntoView = () => {};
   w.URL.createObjectURL = () => 'blob:test'; // not in jsdom
@@ -38,6 +38,7 @@ async function panel({ tailor, jd = JD, answer = ANSWER(), refAnswer = answer })
   w.addEventListener('error', e => console.log('script error:', e.message));
   for (const f of ['memory.js', 'joblinks.js', 'search.js', 'tailor.js', 'panel.js']) { const s = w.document.createElement('script'); s.textContent = fs.readFileSync(path.join(dir, f), 'utf8'); w.document.body.append(s); }
   const $ = id => w.document.getElementById(id); const idle = async () => { await wait(80); for (let i = 0; i < 600 && !$('spinner').hidden; i++) await wait(50); };
+  seen.asked = 0; w.confirm = (m) => { if (!/Tailor your resume and cover letter for this job\?/.test(m)) return true; seen.asked++; return tailorNow; };
   await wait(300); $('scan').click(); await idle();
   const card = (re) => [...w.document.querySelectorAll('#fields > *')].find(c => re.test(c.textContent));
   return { w, $, idle, seen, store, card };
@@ -123,6 +124,18 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
   ok(!(p.seen.saved || []).length, 'nothing is saved before a file is attached');
   p.$('approve1').checked = true; p.$('approve2').checked = true; p.$('fill').click(); await p.idle();
   ok((p.seen.saved || []).map(x => x.filename).sort().join('|') === 'Jane_Doe_Cover_Letter.pdf|Jane_Doe_Resume.pdf' && p.seen.saved[0].url.startsWith('data:application/pdf;base64,JVBERi0'), 'a copy of each attached tailored file is saved to Downloads: ' + (p.seen.saved || []).map(x => x.filename).join('|'));
+
+  // After Scan form the user chooses: tailored files or the saved ones
+  p = await panel({ tailor: { on: true, prompt: PROMPT } });
+  ok(p.seen.asked === 1 && p.seen.tailorCalls === 1 && /Tailored files are ready/.test(p.$('status').textContent) && p.$('answer1').value === 'Jane_Doe_Resume.pdf' && !p.$('approve1').checked, 'OK after the scan writes the tailored files at once: ' + p.$('status').textContent);
+  p.$('generate').click(); await p.idle();
+  ok(p.seen.tailorCalls === 1 && p.$('answer1').value === 'Jane_Doe_Resume.pdf', 'Generate keeps the files made after the scan');
+  p = await panel({ tailor: { on: true, prompt: PROMPT }, tailorNow: false });
+  ok(p.seen.asked === 1 && p.seen.tailorCalls === 0 && /saved resume and cover letter will be used/.test(p.$('status').textContent), 'Cancel after the scan keeps the saved files');
+  p.$('generatefill').click(); await p.idle();
+  ok(p.seen.tailorCalls === 0 && p.seen.items.some(a => a.attachment.name === 'saved-resume.pdf'), 'after Cancel, Generate does not tailor and the saved resume is attached');
+  p = await panel({});
+  ok(p.seen.asked === 0 && /fields detected/.test(p.$('status').textContent), 'no question when tailoring is not set up');
 
   // A figure that is not in the profile holds the file back
   p = await panel({ tailor: { on: true, prompt: PROMPT }, answer: ANSWER(' I raised throughput by 37%.') });
