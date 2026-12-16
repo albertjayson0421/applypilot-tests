@@ -90,7 +90,8 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
     p.$('generatefill').click(); await p.idle();
     const att = p.seen.items.find(a => a.attachment?.name === 'Jane_Doe_Resume.pdf')?.attachment; const t = att ? Buffer.from(att.base64, 'base64').toString('latin1') : '';
     ok(!!att && !/REFERENCE EXAMPLE|NOT IN YOUR PROFILE/.test(t), 'one-click fill attaches the confirmed resume as a clean file, with no second approval');
-    ok((p.seen.saved || []).length === 2 && /Cover Letter\d{13}\.pdf$/.test(p.seen.saved[1].filename) && /^Applied\/2026\/[^\/]+\d{13}\.pdf$/.test(p.seen.saved[0].filename) && p.seen.saved[0].filename === 'Applied/2026/' + JSON.parse(ANSWER()).title.replace(/[<>:"\/\\|?*]/g, ' ').replace(/\s+/g, ' ').trim() + p.seen.saved[0].filename.match(/\d{13}/)[0] + '.pdf', 'a copy named by job title and time goes to the chosen folder inside Downloads: ' + JSON.stringify((p.seen.saved || []).map(x => x.filename)));
+    { const names = (p.seen.saved || []).map(x => x.filename); const title = JSON.parse(ANSWER()).title; const esc = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      ok(names.length === 2 && new RegExp('^Applied/2026/' + esc + '-\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}-\\d{2}\\.pdf$').test(names[0]) && new RegExp('^Applied/2026/' + esc + ' Cover Letter-\\d{4}(-\\d{2}){5}\\.pdf$').test(names[1]), 'copies named by job title and date-time go to the chosen folder inside Downloads: ' + JSON.stringify(names)); }
 
     // Reopening the panel: the application's files are still there
     const kept = JSON.parse(JSON.stringify(ses));
