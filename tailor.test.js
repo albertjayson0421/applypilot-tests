@@ -106,6 +106,9 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
     q.$('clearall').click(); await q.idle();
     ok(!q.store.tailorSession && step(q).hidden, 'Clear All deletes them');
     q = await panel({ tailor: { on: true, prompt: PROMPT }, extra: { tailorSession: JSON.parse(JSON.stringify(ses)) } });
+    q.$('jdscan').click(); await q.idle();
+    ok(!q.store.tailorSession && /JD saved/.test(q.$('status').textContent) && q.$('answer1').value === 'saved-resume.pdf', 'scanning a job description deletes them: ' + q.$('status').textContent);
+    q = await panel({ tailor: { on: true, prompt: PROMPT }, extra: { tailorSession: JSON.parse(JSON.stringify(ses)) } });
     q.$('tailorOn').checked = false; q.$('tailorOn').dispatchEvent(new q.w.Event('change')); await wait(100); q.$('generate').click(); await q.idle();
     ok(!!q.store.tailorSession && q.$('answer1').value === 'Jane_Doe_Resume.pdf', 'nothing else deletes them (switch off, Generate)'); }
 
