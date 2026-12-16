@@ -21,7 +21,7 @@ const ANSWER = (extra = '') => JSON.stringify({ title: 'Senior Full Stack Engine
   education: [{ degree: 'BSc IT', school: 'State University', dates: '2011 – 2015', location: '' }], certifications: ['AWS Certified Solutions Architect'], languages: [],
   coverLetter: 'Dear Hiring Team,\n\nAt Acme Corp I built React services.\n\nSincerely,\nJane Doe', company: 'Hooli', gaps: ['Kubernetes'] });
 const SAVED = { name: 'saved-resume.pdf', size: 4, type: 'application/pdf', lastModified: 1, base64: 'JVBERg==' };
-async function panel({ tailor, jd = JD, answer = ANSWER(), refAnswer = answer, tailorNow = true, extra = {} }) {
+async function panel({ tailor, jd = JD, answer = ANSWER(), refAnswer = answer, tailorNow = true, extra = {}, cut = 0 }) {
   const w = new JSDOM(html, { url: 'chrome-extension://x/panel.html', runScripts: 'dangerously', pretendToBeVisual: true }).window;
   w.Element.prototype.scrollIntoView = () => {};
   w.URL.createObjectURL = () => 'blob:test'; // not in jsdom
@@ -29,7 +29,7 @@ async function panel({ tailor, jd = JD, answer = ANSWER(), refAnswer = answer, t
   const site = page(FORM, 'https://jobs.example.com/apply/42'); const tabObj = { id: 1, url: 'https://jobs.example.com/apply/42' };
   const seen = { refCalls: 0, opened: [], tailorCalls: 0, sent: null, items: [] };
   w.fetch = async (url, opt) => { const m = JSON.parse(opt.body).messages; let content;
-    if (/^You write a REFERENCE EXAMPLE/.test(m[0].content)) { seen.refCalls++; seen.ref = JSON.parse(m[1].content); content = refAnswer; }
+    if (/^You write a REFERENCE EXAMPLE/.test(m[0].content)) { seen.refCalls++; seen.ref = JSON.parse(m[1].content); content = refAnswer; (seen.limits = seen.limits || []).push(JSON.parse(opt.body).max_tokens); if (seen.refCalls <= cut) return { ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'length', message: { content: refAnswer.slice(0, 40) } }] }) }; }
     else if (/^You tailor/.test(m[0].content)) { seen.tailorCalls++; seen.sent = JSON.parse(m[1].content); content = answer; }
     else { seen.gen = JSON.parse(m[1].content); seen.genSystem = m[0].content; content = JSON.stringify(seen.gen.fields.map(f => ({ id: f.id, value: 'x' }))); }
     return { ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content } }] }) }; };
@@ -134,6 +134,12 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
   ok(p.seen.refCalls === 0 && /Not tailored: add the job description\. The saved file is used\./.test(p.w.document.body.textContent), 'no job description: not tailored, and the card says so');
   p = await panel({ tailor: { on: true, prompt: PROMPT }, answer: 'I cannot do that' });
   ok(/Tailoring failed \(Tailoring: the model did not return JSON\)\. The saved file is used\./.test(p.w.document.body.textContent), 'failed tailoring falls back to the saved resume and says so');
+
+  // v0.4.114: an answer cut off at the length limit is asked for once more with twice the room
+  p = await panel({ tailor: { on: true, prompt: PROMPT }, cut: 1 });
+  ok(p.seen.refCalls === 2 && p.seen.limits.join() === '8000,16000' && !!stepBtn(p, /^Use these files/), 'a cut-off answer is asked for again with a higher limit, and the files are written: ' + p.seen.limits);
+  p = await panel({ tailor: { on: true, prompt: PROMPT }, cut: 2 });
+  ok(p.seen.refCalls === 2 && /Tailoring failed \(Provider returned incomplete answer \(finish reason: length\)\)\. The model stopped before finishing, twice; choose another model in Settings\. The saved file is used\./.test(p.w.document.body.textContent), 'cut off twice: no third request, the card says to choose another model');
 
   // Profile page: switch and prompt file are saved
   p = await panel({});
