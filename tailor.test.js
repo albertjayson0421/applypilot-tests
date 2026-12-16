@@ -125,6 +125,11 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
   p.$('approve1').checked = true; p.$('approve2').checked = true; p.$('fill').click(); await p.idle();
   ok((p.seen.saved || []).map(x => x.filename).sort().join('|') === 'Jane_Doe_Cover_Letter.pdf|Jane_Doe_Resume.pdf' && p.seen.saved[0].url.startsWith('data:application/pdf;base64,JVBERi0'), 'a copy of each attached tailored file is saved to Downloads: ' + (p.seen.saved || []).map(x => x.filename).join('|'));
 
+  // Confirmed Memory lines reach the tailoring request even when Memory is long
+  { const filler = Array.from({ length: 40 }, (_, i) => 'Note ' + i + ': ' + 'x'.repeat(400));
+    const sent = JSON.parse(T.tailorMessages('style', PROFILE, [...filler, 'Confirmed skill: Twilio', 'Confirmed experience: Lead Engineer, Initech. Built billing.'], JD)[1].content).profile.verifiedKnowledge;
+    ok(sent.startsWith('Confirmed skill: Twilio\nConfirmed experience: Lead Engineer, Initech') && sent.includes('Note 39: '), 'confirmed lines go first and a long Memory is still sent: ' + sent.length); }
+
   // After Scan form the user chooses: tailored files or the saved ones
   p = await panel({ tailor: { on: true, prompt: PROMPT } });
   ok(p.seen.asked === 1 && p.seen.tailorCalls === 1 && /Tailored files are ready/.test(p.$('status').textContent) && p.$('answer1').value === 'Jane_Doe_Resume.pdf' && !p.$('approve1').checked, 'OK after the scan writes the tailored files at once: ' + p.$('status').textContent);
