@@ -1,0 +1,34 @@
+// v0.4.97 (Breezy): same-named fields under different headings are named by their heading; a date box is named by the text
+// before it, not by a placeholder the browser never shows; a hidden error message is not a label; a tick box takes its own text.
+const { page, fn } = require('./lib/page');
+let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c) bad++; };
+const job = `<li class="experience"><input placeholder="Company" type="text"><div class="form-divider"></div><input placeholder="Title" type="text"><div class="form-divider"></div><textarea placeholder="Summary"></textarea><div class="form-divider"></div><span class="date-label">Start date</span><input placeholder="Company" type="date"><div class="form-divider"></div><span class="date-label">End date</span><input placeholder="Company" type="date"><div class="form-divider"></div></li>`;
+const HTML = `<form><div class="section"><h3><span>Phone Number</span></h3><input placeholder="Phone Number" type="text" name="cPhoneNumber">
+<div class="error-container" data-ap-hidden=""><span>A phone number is required</span></div>
+<ul class="options"><li class="option"><input type="checkbox" name="smsConsent"><span>By providing your phone number you agree to receive text messages.</span></li></ul></div>
+<div class="section"><div class="section-header"><h3><span>Work History</span></h3></div><ul>${job}${job}</ul>
+<input id="education_required" type="hidden"><div class="section-header"><h3><span>Education</span></h3></div>
+<ul><li class="experience"><input placeholder="School" type="text"><div class="form-divider"></div><textarea placeholder="Summary"></textarea><div class="form-divider"></div><span class="date-label">Start date</span><input placeholder="Company" type="date"><div class="form-divider"></div><span class="date-label">End date</span><input placeholder="Company" type="date"></li></ul>
+<input id="summary_required" type="hidden"><div class="section-header"><h3><span>Experience Summary</span></h3></div><textarea name="cSummary" placeholder=""></textarea></div>
+<ul><li class="question"><div class="multiplechoice"><h3>Where did you hear about this job opportunity?<span class="required" title="Required">*</span></h3><ul class="options"><li class="option"><input type="checkbox" name="section_1_question_1"><span>A Recruiter sent me message on LinkedIn</span></li><li class="option"><input type="checkbox" name="section_1_question_1" checked><span>I was referred to apply directly</span></li><li class="option"><input type="checkbox" name="section_1_question_1"><span>Other</span></li></ul></div></li>
+<li class="question"><div class="multiplechoice"><h3>What type of employment are you looking for?<span class="required">*</span></h3><ul class="options"><li class="option"><input type="checkbox" required name="section_1_question_8"><span>Full-Time</span></li><li class="option"><input type="checkbox" required name="section_1_question_8"><span>Part-Time</span></li></ul></div></li></ul></form>`;
+(async () => {
+  const w = page(HTML); const r = await w.eval('(' + fn('scanPage') + ')')();
+  const q = r.fields.map(f => f.type + ': ' + f.question); console.log(q);
+  ok(q.includes('textarea: Education — Summary'), 'the education summary is named by its heading');
+  ok(q.includes('textarea: Work History — Summary (1 of 2)') && q.includes('textarea: Work History — Summary (2 of 2)'), 'work history summaries are named by their heading and number');
+  ok(q.includes('date: Education — Start date') && q.includes('date: Education — End date') && q.includes('date: Work History — Start date (1 of 2)'), 'date boxes are named by the text before them and their heading');
+  ok(!q.some(x => /^date: .*Company/.test(x)), 'no date box is named by its unseen placeholder');
+  ok(q.includes('textarea: Experience Summary'), 'an unlabelled text area takes the heading before it, not its internal name');
+  ok(q.some(x => /^checkbox: By providing your phone number/.test(x)) && !q.some(x => /A phone number is required/.test(x)), 'the tick box takes its own text, not a hidden error message');
+  ok(q.includes('text: Company (1 of 2)') && q.includes('text: School') && q.includes('text: Phone Number'), 'other names are unchanged');
+  const g = r.fields.filter(f => f.type === 'checkbox-group');
+  ok(g.length === 2 && /^Where did you hear about this job opportunity\?/.test(g[0].question) && g[0].options.map(o => o.label).join('|') === 'A Recruiter sent me message on LinkedIn|I was referred to apply directly|Other', 'tick boxes beside plain text are one question with its options');
+  ok(g[0].existingValue === '["1"]' && g[0].required && /^What type of employment/.test(g[1].question) && g[1].options.length === 2, 'the tick list keeps its ticked option and required mark');
+  ok(!q.some(x => /section_1_question/.test(x)), 'no tick box is named by its internal name');
+  const f = await w.eval('(' + fn('fillPage') + ')')([{ id: g[1].id, type: g[1].type, i: 0, question: g[1].question, options: g[1].options, value: '["0"]', manual: true, recoverable: true }], w.location.href);
+  const boxes = [...w.document.querySelectorAll('[name=section_1_question_8]')].map(x => x.checked);
+  console.log(JSON.stringify(f).slice(0, 300));
+  ok(boxes[0] === true && boxes[1] === false, 'filling the tick list ticks only the chosen option');
+  process.exit(bad ? 1 : 0);
+})();
