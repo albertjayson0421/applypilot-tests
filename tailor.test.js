@@ -33,8 +33,8 @@ async function panel({ tailor, jd = JD, answer = ANSWER(), refAnswer = answer })
     else content = JSON.stringify(JSON.parse(m[1].content).fields.map(f => ({ id: f.id, value: 'x' })));
     return { ok: true, status: 200, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content } }] }) }; };
   w.chrome = { storage: { local: { get: async k => { const r = {}; for (const x of [].concat(k || Object.keys(store))) if (x in store) r[x] = store[x]; return r; }, set: async o => Object.assign(store, o), remove: async () => {}, setAccessLevel: () => {} }, onChanged: { addListener: () => {} } },
-    permissions: { contains: async () => true, request: async () => true }, tabs: { query: async () => [tabObj], create: async (o) => { seen.opened.push(o.url); } },
-    scripting: { executeScript: async ({ func, args = [] }) => { for (const a of args.flat(2)) if (a && typeof a === 'object' && a.attachment) seen.items.push(a); return [{ frameId: 0, result: await site.eval('(' + func.toString() + ')')(...args) }]; } }, runtime: { getManifest: () => ({ version: '9.9.9' }) } };
+    permissions: { contains: async () => true, request: async () => true }, tabs: { query: async () => [tabObj], create: async (o) => { seen.opened.push(o.url); } }, downloads: { download: async (o) => { (seen.saved = seen.saved || []).push(o); } },
+    scripting: { executeScript: async ({ func, args = [] }) => { for (const a of args.flat(2)) if (a && typeof a === 'object' && a.attachment) seen.items.push(a); let result = await site.eval('(' + func.toString() + ')')(...args); /* jsdom cannot attach files: an upload with a file counts as filled */ if (seen.fileOk && Array.isArray(result) && Array.isArray(args[1])) result = result.map((r, k) => (args[1][k]?.attachment ? 'Filled' : r)); return [{ frameId: 0, result }]; } }, runtime: { getManifest: () => ({ version: '9.9.9' }) } };
   w.addEventListener('error', e => console.log('script error:', e.message));
   for (const f of ['memory.js', 'joblinks.js', 'search.js', 'tailor.js', 'panel.js']) { const s = w.document.createElement('script'); s.textContent = fs.readFileSync(path.join(dir, f), 'utf8'); w.document.body.append(s); }
   const $ = id => w.document.getElementById(id); const idle = async () => { await wait(80); for (let i = 0; i < 600 && !$('spinner').hidden; i++) await wait(50); };
@@ -111,9 +111,18 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
     [...p.w.document.querySelectorAll('button')].find(x => /^View tailored resume$/.test(x.textContent)).click(); await p.idle();
     p.$('generatefill').click(); await p.idle();
     ok(!p.seen.items.some(a => /^Jane_Doe/.test(a.attachment.name)), 'the confirmed file is not attached before the user approves it');
+    p.seen.fileOk = true; p.$('tailorFolder').value = 'C:\\Applied\\..\\2026?/'; p.$('tailorFolder').onchange(); await p.idle();
     p.$('approve1').checked = true; p.$('fill').click(); await p.idle();
     const att = p.seen.items.find(a => a.attachment.name === 'Jane_Doe_Resume.pdf')?.attachment; const t = att ? Buffer.from(att.base64, 'base64').toString('latin1') : '';
+    ok((p.seen.saved || []).length === 1 && p.seen.saved[0].filename === 'Applied/2026/Jane_Doe_Resume.pdf', 'the confirmed file is copied to the chosen folder inside Downloads: ' + JSON.stringify((p.seen.saved || []).map(x => x.filename)));
     ok(!!att && !/REFERENCE EXAMPLE|NOT IN YOUR PROFILE/.test(t) && t.includes('Twilio') && t.includes('Initech') && p.seen.tailorCalls === 1, 'after approval the confirmed reference is attached as a clean file with its content: ' + !!att); }
+
+  // A copy of each attached tailored file goes to Downloads
+  p = await panel({ tailor: { on: true, prompt: PROMPT } }); p.seen.fileOk = true;
+  p.$('generate').click(); await p.idle();
+  ok(!(p.seen.saved || []).length, 'nothing is saved before a file is attached');
+  p.$('approve1').checked = true; p.$('approve2').checked = true; p.$('fill').click(); await p.idle();
+  ok((p.seen.saved || []).map(x => x.filename).sort().join('|') === 'Jane_Doe_Cover_Letter.pdf|Jane_Doe_Resume.pdf' && p.seen.saved[0].url.startsWith('data:application/pdf;base64,JVBERi0'), 'a copy of each attached tailored file is saved to Downloads: ' + (p.seen.saved || []).map(x => x.filename).join('|'));
 
   // A figure that is not in the profile holds the file back
   p = await panel({ tailor: { on: true, prompt: PROMPT }, answer: ANSWER(' I raised throughput by 37%.') });
