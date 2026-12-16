@@ -30,5 +30,13 @@ const HTML = `<form><div class="section"><h3><span>Phone Number</span></h3><inpu
   const boxes = [...w.document.querySelectorAll('[name=section_1_question_8]')].map(x => x.checked);
   console.log(JSON.stringify(f).slice(0, 300));
   ok(boxes[0] === true && boxes[1] === false, 'filling the tick list ticks only the chosen option');
+  // v0.4.100 (Predictive Index): the list has an empty legend, one hidden option, and its question in the row before it
+  { const opt = (t, hide) => `<div class="checkbox"><label${hide ? ' style="display:none" data-ap-hidden=""' : ''}><input type="checkbox" name="selfCheckbox" aria-label="${t}" value="${t}"><span title="${t}"><span>${t}</span></span></label></div>`;
+    const w2 = page(`<form><div><div class="sv_row"><div class="sv_qstn"><div><div>Please read the list of words below and check those that you yourself believe <strong>really describe you as you are.</strong></div><div role="alert" style="display:none" data-ap-hidden=""></div></div></div></div>
+<div class="sv_row"><div class="sv_qstn" role="group" aria-labelledby="missing_id"><div><fieldset><legend aria-label="selfCheckbox"></legend><div class="col">${opt('Social')}${opt('Neat')}</div><div class="col">${opt('Bold')}${opt('1212', true)}</div><div class="col">${opt('Firm')}</div></fieldset></div></div></div></div></form>`);
+    const r2 = await w2.eval('(' + fn('scanPage') + ')')(); const f2 = r2.fields[0];
+    console.log(r2.fields.map(f => [f.type, f.question, f.options.length]));
+    ok(r2.fields.length === 1 && f2.type === 'checkbox-group' && /^Please read the list of words below .* really describe you as you are\.$/.test(f2.question), 'a list with no heading takes the text block before it, not a hidden option: ' + f2?.question);
+    ok(f2.options.map(o => o.label).join('|') === 'Social|Neat|Bold|Firm', 'the hidden option is not offered'); }
   process.exit(bad ? 1 : 0);
 })();
