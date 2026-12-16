@@ -65,5 +65,10 @@ async function panel(FORMHTML, onSubmit) {
   p.$('jd').value = 'Some JD'; p.$('scan').click(); await p.idle(); p.$('generatefill').click(); await p.idle(); p.$('submitapp').click(); await p.idle();
   console.log('status:', p.st().replace(/\n/g, ' | '));
   ok(/^Submitted successfully/.test(p.st()) && !/Autofill completed/.test(p.st()) && !p.$('fields').children.length, 'slow confirmation with an old notice on the page: success is detected and data cleared');
+  // v0.4.112 (Workable, Hunt St): the form itself says "Thank you for your interest in applying"; the real confirmation uses other words.
+  p = await panel(FORM('<p>Thank you for your interest in applying. Fill in the form below.</p>'), site => setTimeout(() => { site.document.body.innerHTML = '<main><h3>Thank you!</h3><div role="status"><h3>Your application has been submitted successfully.</h3></div></main>'; }, 1500));
+  p.$('jd').value = 'Some JD'; p.$('scan').click(); await p.idle(); p.$('generatefill').click(); await p.idle(); p.$('submitapp').click(); await p.idle();
+  console.log('status:', p.st().replace(/\n/g, ' | '));
+  ok(/^Submitted successfully: the website shows "Your application has been submitted successfully/.test(p.st()) && !p.$('fields').children.length && (p.store.submitted || []).length === 1, 'thank-you wording on the form itself does not hide the real confirmation; the application is recorded');
   console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

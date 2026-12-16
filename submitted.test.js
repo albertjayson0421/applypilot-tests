@@ -41,7 +41,7 @@ async function panel({ jd = JD, extra = {}, confirmed = true } = {}) {
   // v0.4.111: Copy puts the three values on the clipboard, tab-separated.
   const copied = []; Object.defineProperty(p.w.navigator, 'clipboard', { value: { writeText: async t => { copied.push(t); } }, configurable: true });
   p.$('submittedList').querySelector('button').click(); await wait(50);
-  ok(copied[0] === 'Senior Software Engineer at Acme\thttps://jobs.example.com/jobs/42\tJane CV.pdf' && /^Copied: job title/.test(p.st()), 'Copy gives job title, job description URL, resume name: ' + JSON.stringify(copied[0]));
+  ok(copied[0] === 'https://jobs.example.com/jobs/42\tJane CV.pdf\tSenior Software Engineer at Acme' && /^Copied: job URL/.test(p.st()), 'Copy gives job URL, resume name, job title: ' + JSON.stringify(copied[0]));
   const link = p.$('submittedList').querySelector('a');
   ok(link && link.href === 'https://jobs.example.com/jobs/42' && link.target === '_blank', 'the URL is a link that opens in a new tab');
   ok(p.store.submitted.length === 1 && p.store.submitted[0].resume === 'Jane CV.pdf' && !p.store.jd, 'the record is stored; the job description is cleared as before');
@@ -55,7 +55,7 @@ async function panel({ jd = JD, extra = {}, confirmed = true } = {}) {
   ok(two[0][2] === 'Resume: none attached by ApplyPilot', 'a resume the panel did not attach is not claimed: ' + two[0][2]);
   const all = []; Object.defineProperty(p.w.navigator, 'clipboard', { value: { writeText: async t => { all.push(t); } }, configurable: true });
   p.$('submittedCopyAll').click(); await wait(50);
-  ok(all[0] && all[0].split('\n').length === 2 && all[0].split('\n')[0] === 'Apply - Acme\thttps://jobs.example.com/apply/42\t' && /^Copied 2 rows/.test(p.st()), 'Copy all rows gives one line per application: ' + JSON.stringify(all[0]));
+  ok(all[0] && all[0].split('\n').length === 2 && all[0].split('\n')[0] === 'https://jobs.example.com/apply/42\t\tApply - Acme' && /^Copied 2 rows/.test(p.st()), 'Copy all rows gives one line per application: ' + JSON.stringify(all[0]));
   p.$('submittedClear').click(); await p.idle();
   ok(!p.items().length && p.$('submittedPanel').hidden && !p.store.submitted.length, 'Clear this list empties it');
 
