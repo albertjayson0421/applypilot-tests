@@ -137,6 +137,20 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
   p = await panel({});
   ok(p.seen.asked === 0 && /fields detected/.test(p.$('status').textContent), 'no question when tailoring is not set up');
 
+  // The resume step sits between Scan form and Generate answers
+  p = await panel({ tailor: { on: true, prompt: PROMPT }, tailorNow: false });
+  { const step = p.$('tailorStep'); const pos = (x) => x.compareDocumentPosition(step);
+    ok(!step.hidden && (pos(p.$('scan')) & 4) && (pos(p.$('generate')) & 2) && /saved files will be used/.test(step.textContent), 'the resume step is shown after Scan form and before Generate answers');
+    [...step.querySelectorAll('button')].find(x => /^Tailor resume and cover letter/.test(x.textContent)).click(); await p.idle();
+    const names = [...step.querySelectorAll('button')].map(x => x.textContent);
+    ok(p.seen.tailorCalls === 1 && /Tailored files are ready: Jane_Doe_Resume\.pdf, Jane_Doe_Cover_Letter\.pdf/.test(step.textContent) && names.includes('View tailored resume') && names.includes('View tailored cover letter') && names.some(x => /^View reference resume/.test(x)) && !p.$('fields').querySelector('.tailor-confirm') && ![...p.$('fields').querySelectorAll('button')].some(x => /^View (tailored|reference)/.test(x.textContent)), 'the step tailors and holds the view, reference and confirm controls; the cards do not');
+    [...step.querySelectorAll('button')].find(x => x.textContent === 'Use my saved files instead').click(); await p.idle();
+    ok(/saved files will be used/.test(step.textContent) && p.$('answer1').value === 'saved-resume.pdf', 'the step can go back to the saved files: ' + p.$('answer1').value);
+    p.$('generate').click(); await p.idle();
+    ok(p.seen.tailorCalls === 1 && p.$('answer1').value === 'saved-resume.pdf', 'Generate then keeps the saved files'); }
+  p = await panel({});
+  ok(p.$('tailorStep').hidden, 'the step is hidden when tailoring is not set up');
+
   // A figure that is not in the profile holds the file back
   p = await panel({ tailor: { on: true, prompt: PROMPT }, answer: ANSWER(' I raised throughput by 37%.') });
   p.$('generatefill').click(); await p.idle();
