@@ -83,16 +83,14 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
     step(p).querySelector('.tailor-all input').checked = true; stepBtn(p, /^Use these files/).click(); await p.idle();
     const ses = p.store.tailorSession;
     ok(!!ses && ses.resume.name === 'Jane_Doe_Resume.pdf' && ses.facts.some(x => /^Confirmed experience: /.test(x)) && p.store.memory.knowledge.join('|') === 'Confirmed skill: OldThing', 'with the tick the files and their content are kept for this application, and permanent Memory is unchanged');
-    ok(p.$('answer1').value === 'Jane_Doe_Resume.pdf' && p.$('answer2').value === 'Jane_Doe_Cover_Letter.pdf' && !p.$('approve1').checked && /Confirmed files for this application/.test(step(p).textContent) && !stepBtn(p, /^View reference/) && !!stepBtn(p, /^View tailored resume$/), 'the confirmed files are on the cards, still waiting for approval');
+    ok(p.$('answer1').value === 'Jane_Doe_Resume.pdf' && p.$('answer2').value === 'Jane_Doe_Cover_Letter.pdf' && !p.$('approve1').checked && /Confirmed files for this application/.test(step(p).textContent) && !stepBtn(p, /^View reference/) && !!stepBtn(p, /^View tailored resume$/), 'the confirmed files are on the cards, ready to be filled');
     p.$('scan').click(); await p.idle();
     ok(p.seen.asked === 1 && p.seen.refCalls === 1 && p.$('answer1').value === 'Jane_Doe_Resume.pdf' && /confirmed files for this application are kept/.test(p.$('status').textContent) && !!p.store.tailorSession, 'a rescan keeps the confirmed files and asks nothing: ' + p.$('status').textContent);
-    p.$('generatefill').click(); await p.idle();
-    ok(!p.seen.items.some(a => a.attachment), 'the confirmed file is not attached before the user approves it');
     p.seen.fileOk = true; p.$('tailorFolder').value = 'C:\\Applied\\..\\2026?/'; p.$('tailorFolder').onchange(); await p.idle();
-    p.$('approve1').checked = true; p.$('fill').click(); await p.idle();
+    p.$('generatefill').click(); await p.idle();
     const att = p.seen.items.find(a => a.attachment?.name === 'Jane_Doe_Resume.pdf')?.attachment; const t = att ? Buffer.from(att.base64, 'base64').toString('latin1') : '';
-    ok(!!att && !/REFERENCE EXAMPLE|NOT IN YOUR PROFILE/.test(t), 'after approval the confirmed resume is attached as a clean file');
-    ok((p.seen.saved || []).length === 1 && /^Applied\/2026\/[^\/]+\d{13}\.pdf$/.test(p.seen.saved[0].filename) && p.seen.saved[0].filename === 'Applied/2026/' + JSON.parse(ANSWER()).title.replace(/[<>:"\/\\|?*]/g, ' ').replace(/\s+/g, ' ').trim() + p.seen.saved[0].filename.match(/\d{13}/)[0] + '.pdf', 'a copy named by job title and time goes to the chosen folder inside Downloads: ' + JSON.stringify((p.seen.saved || []).map(x => x.filename)));
+    ok(!!att && !/REFERENCE EXAMPLE|NOT IN YOUR PROFILE/.test(t), 'one-click fill attaches the confirmed resume as a clean file, with no second approval');
+    ok((p.seen.saved || []).length === 2 && /Cover Letter\d{13}\.pdf$/.test(p.seen.saved[1].filename) && /^Applied\/2026\/[^\/]+\d{13}\.pdf$/.test(p.seen.saved[0].filename) && p.seen.saved[0].filename === 'Applied/2026/' + JSON.parse(ANSWER()).title.replace(/[<>:"\/\\|?*]/g, ' ').replace(/\s+/g, ' ').trim() + p.seen.saved[0].filename.match(/\d{13}/)[0] + '.pdf', 'a copy named by job title and time goes to the chosen folder inside Downloads: ' + JSON.stringify((p.seen.saved || []).map(x => x.filename)));
 
     // Reopening the panel: the application's files are still there
     const kept = JSON.parse(JSON.stringify(ses));

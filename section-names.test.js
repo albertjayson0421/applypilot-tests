@@ -38,5 +38,14 @@ const HTML = `<form><div class="section"><h3><span>Phone Number</span></h3><inpu
     console.log(r2.fields.map(f => [f.type, f.question, f.options.length]));
     ok(r2.fields.length === 1 && f2.type === 'checkbox-group' && /^Please read the list of words below .* really describe you as you are\.$/.test(f2.question), 'a list with no heading takes the text block before it, not a hidden option: ' + f2?.question);
     ok(f2.options.map(o => o.label).join('|') === 'Social|Neat|Bold|Firm', 'the hidden option is not offered'); }
+  // v0.4.106 (Dover, MUI): a legend with only a zero-width space is not a label; an option's text is not the question
+  { const box = (label, name) => `<div class="MuiBox-root"><div class="styles__FormLabel-x">${label}</div><div class="MuiFormControl-root"><div class="MuiInputBase-root"><input name="${name}" type="text"><fieldset aria-hidden="true" class="notched"><legend><span class="notranslate">\u200b</span></legend></fieldset></div></div></div>`;
+    const radio = (n, v) => `<label class="MuiFormControlLabel-root"><span class="MuiRadio-root"><input name="${n}" required type="radio" value="${v}"></span><span class="MuiFormControlLabel-label">${v}</span></label>`;
+    const w3 = page(`<form><div class="row">${box('First Name *', 'firstName')}${box('Last Name *', 'lastName')}</div>${box('LinkedIn Profile URL', 'linkedinUrl')}
+<div class="MuiBox-root"><div class="css-l"><div class="styles__FormLabel-x">Are you legally authorized to work in the Philippines without visa sponsorship? *</div><div class="MuiFormControl-root"><div class="MuiFormGroup-root" role="radiogroup">${radio('q1', 'Yes')}${radio('q1', 'No')}</div></div></div></div>
+<div class="MuiBox-root"><div class="css-l"><div class="styles__FormLabel-x">What is your notice period? *</div><div class="MuiFormControl-root"><div class="MuiFormGroup-root" role="radiogroup">${radio('q2', 'ASAP')}${radio('q2', '14 days')}</div></div></div></div></form>`);
+    const r3 = await w3.eval('(' + fn('scanPage') + ')')(); const q3 = r3.fields.map(f => f.type + ': ' + f.question); console.log(q3);
+    ok(q3.slice(0, 3).join('|') === 'text: First Name *|text: Last Name *|text: LinkedIn Profile URL', 'boxes take the visible label, not a zero-width legend');
+    ok(q3.some(x => /^radio: Are you legally authorized to work in the Philippines/.test(x)) && q3.some(x => /^radio: What is your notice period\?/.test(x)), 'a choice question is named by its question, not its first option'); }
   process.exit(bad ? 1 : 0);
 })();
