@@ -142,7 +142,17 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
   p = await panel({ tailor: { on: true, prompt: PROMPT }, cut: 1 });
   ok(p.seen.refCalls === 2 && p.seen.limits.join() === '8000,16000' && !!stepBtn(p, /^Use these files/), 'a cut-off answer is asked for again with a higher limit, and the files are written: ' + p.seen.limits);
   p = await panel({ tailor: { on: true, prompt: PROMPT }, cut: 2 });
-  ok(p.seen.refCalls === 2 && /Tailoring failed \(Provider returned incomplete answer \(finish reason: length\)\)\. The model stopped before finishing, twice; choose another model in Settings\. The saved file is used\./.test(p.w.document.body.textContent), 'cut off twice: no third request, the card says to choose another model');
+  ok(p.seen.refCalls === 2 && /Tailoring failed \(Provider returned incomplete answer \(finish reason: length\)\)\. The model stopped before finishing, also with the higher length limit; choose another model in Settings\. The saved file is used\./.test(p.w.document.body.textContent), 'cut off twice: no third request, the card says to choose another model');
+  // v0.4.121: the higher limit is remembered for these models, so the next job starts with it
+  { const SCOPE = 'https://openrouter.ai/api/v1/chat/completions|paid/model|';
+    p = await panel({ tailor: { on: true, prompt: PROMPT }, cut: 1 });
+    ok(p.store.tailorLong === SCOPE, 'after a cut-off answer the higher limit is remembered for these models: ' + p.store.tailorLong);
+    p = await panel({ tailor: { on: true, prompt: PROMPT }, extra: { tailorLong: SCOPE } });
+    ok(p.seen.refCalls === 1 && p.seen.limits.join() === '16000' && !!stepBtn(p, /^Use these files/), 'the next job asks once, with the higher limit from the start: ' + p.seen.limits);
+    p = await panel({ tailor: { on: true, prompt: PROMPT }, extra: { tailorLong: SCOPE }, cut: 1 });
+    ok(p.seen.refCalls === 1 && /also with the higher length limit/.test(p.w.document.body.textContent), 'cut off at the higher limit: no second request, the card says so');
+    p = await panel({ tailor: { on: true, prompt: PROMPT }, extra: { tailorLong: 'https://openrouter.ai/api/v1/chat/completions|other/model|' } });
+    ok(p.seen.limits.join() === '8000', 'other models start with the normal limit again: ' + p.seen.limits); }
 
   // Profile page: switch and prompt file are saved
   p = await panel({});
