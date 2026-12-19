@@ -1,0 +1,146 @@
+[
+ {
+  "question": "Will you now or in the future require employment visa sponsorship or petition to maintain authorization to work in the United States?",
+  "type": "radio",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 2
+ },
+ {
+  "question": "Will you be able to provide documentation verifying your identity and authorization to work in the United States if hired, as required by federal law?",
+  "type": "radio",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 2
+ },
+ {
+  "question": "We would like to communicate with you via text message throughout the hiring process to provide updates, schedule interviews, and send important information. You can opt out at any time by replying “STOP” to any of our messages. If you choose to opt out, we will communicate with you through email or phone. I consent to receiving text messages related to my job application.",
+  "type": "radio",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 2
+ },
+ {
+  "question": "Do you have any experience with NetSuite (ERP System) in your previous employment?",
+  "type": "radio",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 2
+ },
+ {
+  "question": "Do you have (or have a history/record of having) a disability? (definitions)",
+  "type": "radio",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 3
+ },
+ {
+  "question": "Are you a veteran?",
+  "type": "radio",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 2
+ },
+ {
+  "question": "Are you a protected veteran? (definitions)",
+  "type": "radio",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 3
+ },
+ {
+  "question": "Additional attachments",
+  "type": "file",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Are you authorized to work in the USA?",
+  "type": "text",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "If you learned of this position through an internal reference please provide the employee's name.",
+  "type": "textarea",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "What is your desired base pay salary per year?",
+  "type": "number",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "What is your desired overall total earnings per year?",
+  "type": "number",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Do you have 1-2 years of experience with PTC / Windchill software?",
+  "type": "text",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Do you have any software sales experience?",
+  "type": "combobox",
+  "required": false,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Please select the types of sales experience you have had in your employment history.",
+  "type": "combobox",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Select Gender",
+  "type": "combobox",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Select Race/Ethnicity",
+  "type": "combobox",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Please be informed that your application to this job offer will trigger some processing of your personal data by the recruiting company, the data controller. SmartRecruiters, the data processor, has no control over such personal data processing. For more information on these personal data processing, please refer to the recruiting company’s privacy notice. *",
+  "type": "checkbox",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 2
+ }
+]
