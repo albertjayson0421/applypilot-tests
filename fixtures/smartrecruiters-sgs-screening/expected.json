@@ -1,0 +1,66 @@
+[
+ {
+  "question": "Do you have any relatives currently working for SGS Group? *",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 2
+ },
+ {
+  "question": "Did you recently apply for the same position in the last 6 months? *",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 2
+ },
+ {
+  "question": "Are you comfortable with telling us how you describe your gender? *",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 2
+ },
+ {
+  "question": "Are you currently legally authorized to work in the Philippines? *",
+  "type": "combobox",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "If you are currently working for SGS, have you completed at least 12 months in your current position AND informed your direct superior about your internal application? *",
+  "type": "combobox",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "If yes, how would you describe your gender?",
+  "type": "combobox",
+  "required": false,
+  "existing": true,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "I identify my gender as:",
+  "type": "text",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "You declare that you have read and agree to the privacy notice of SGS.*",
+  "type": "checkbox",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 2
+ }
+]
