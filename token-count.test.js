@@ -1,5 +1,5 @@
-// v0.5.2: the AI use of one application (answered requests, tokens the provider reported) is shown in the panel,
-// kept with the submitted application, put in the problem report, and starts again at zero for the next job.
+// v0.5.2: the AI use of one application (answered requests, tokens the provider reported) is counted and put in the problem report,
+// and starts again at zero for the next job. Since v0.5.8 it is not shown to the user any more.
 const { JSDOM } = require('jsdom'); const fs = require('fs'); const path = require('path');
 const dir = require('./ext'); const { page } = require('./lib/page');
 let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c) bad++; };
@@ -29,22 +29,23 @@ async function panel({ form, delay = 300, usage = { prompt_tokens: 5200, complet
 }
 const Q = '<label for="w">Why do you want to work at Acme?</label><textarea id="w" required></textarea>';
 (async () => {
+  // v0.5.8: the AI use is no longer shown to the user (panel line, submit message, submitted list); it is still counted for the problem report.
   let p = await panel({ form: FORM(['Server'], Q) });
-  ok(p.$('tokenUse').hidden, 'nothing shown before the first request');
+  ok(!p.$('tokenUse'), 'the panel has no AI-use line');
   p.$('generate').click(); await p.idle();
   const n = p.seen.requests;
-  console.log('requests:', n, '|', p.$('tokenUse').textContent);
-  ok(n >= 1 && !p.$('tokenUse').hidden && p.$('tokenUse').textContent === 'AI use for this application: ' + n + ' request' + (n === 1 ? '' : 's') + ' · ' + (5200 * n).toLocaleString('en-US') + ' tokens in · ' + (310 * n).toLocaleString('en-US') + ' tokens out', 'requests and tokens are shown');
-  ok(p.store.appTokens?.requests === n && p.store.appTokens.in === 5200 * n, 'the count is kept in storage');
+  { const t = [...p.w.document.querySelectorAll('header,section')].map(x => x.textContent).join(' '), m = t.match(/.{0,80}(AI use|tokens in).{0,80}/); ok(n >= 1 && !m, 'nothing about AI use is shown after ' + n + ' request(s)' + (m ? ': ' + m[0] : '')); }
+  ok(p.store.appTokens?.requests === n && p.store.appTokens.in === 5200 * n && p.store.appTokens.out === 310 * n, 'the count is still kept for the problem report');
+  ok(/aiUse: \{ \.\.\.appTokens \}/.test(fs.readFileSync(path.join(dir, 'panel.js'), 'utf8')), 'the problem report still carries it');
   p.site.document.getElementById('w').value = 'Because.';
   p.$('submitapp').click(); await p.idle(); if (!p.$('submitanyway').hidden) { p.$('submitanyway').click(); await p.idle(); }
   console.log(p.st().split('\n').slice(-1)[0]);
-  ok(/^Submitted successfully/.test(p.st()) && /\nAI use: \d+ requests? · [\d,]+ tokens in · [\d,]+ tokens out$/.test(p.st()), 'the submit message carries the AI use');
-  ok(/tokens in/.test(p.store.submitted?.[0]?.tokens || '') && /AI use: /.test(p.$('submittedList').textContent), 'the submitted application keeps it and the list shows it');
-  ok(p.$('tokenUse').hidden && !p.store.appTokens, 'the count starts again for the next job');
+  ok(/^Submitted successfully/.test(p.st()) && !/AI use/.test(p.st()), 'the submit message has no AI-use line');
+  ok(p.store.submitted?.length === 1 && !('tokens' in p.store.submitted[0]) && !/AI use/.test(p.$('submittedList').textContent), 'the submitted application and its list have none either');
+  ok(!p.store.appTokens, 'the count starts again for the next job');
   // provider that reports no tokens
   p = await panel({ form: FORM(['Server'], Q), usage: null });
   p.$('generate').click(); await p.idle();
-  ok(/· 0 tokens in · 0 tokens out · \d+ without a token count from the provider$/.test(p.$('tokenUse').textContent), 'no token count from the provider is said, not guessed: ' + p.$('tokenUse').textContent);
+  ok(p.store.appTokens?.unknown >= 1 && p.store.appTokens.in === 0, 'no token count from the provider is recorded as unknown, not guessed');
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(2); });
