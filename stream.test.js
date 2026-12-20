@@ -60,7 +60,7 @@ const call = async (opt = {}) => {
   // 5. Cut at the length limit
   reply = sse([piece('{"a":1'), d({ choices: [{ delta: {}, finish_reason: 'length' }], usage: { prompt_tokens: 10, completion_tokens: 8000 } }), 'data: [DONE]\n\n']);
   r = await call();
-  ok(r.error?.message === 'Provider returned incomplete answer (finish reason: length)' && r.usage[0]?.completion_tokens === 8000, 'length cut-off is reported as before, its tokens counted');
+  ok(r.error?.message === 'Provider returned incomplete answer (finish reason: length) · answer text 6 characters, reasoning 0 characters' && r.usage[0]?.completion_tokens === 8000, 'length cut-off is reported with what arrived, its tokens counted');
   // 6. Failure inside the stream
   reply = sse([piece('{"a"'), d({ error: { message: 'Upstream overloaded', code: 502 }, choices: [{ delta: {}, finish_reason: 'error' }] }), 'data: [DONE]\n\n']);
   r = await call();

@@ -68,7 +68,7 @@ const ask = async (status, body, statusText = '') => {
   e = await ask200({ choices: [{ finish_reason: 'tool_calls', message: { content: null, tool_calls: [{}] } }] });
   ok(e.incompatible === true && e.retryable === false, 'tool-call answer is still incompatible');
   e = await ask200({ choices: [{ finish_reason: 'length', message: { content: 'abc' } }] });
-  ok(e.message === 'Provider returned incomplete answer (finish reason: length)' && e.retryable === true, 'length cut-off unchanged');
+  ok(e.message === 'Provider returned incomplete answer (finish reason: length) · answer text 3 characters, reasoning 0 characters' && e.retryable === true, 'length cut-off says what arrived');
   e = await ask200({ choices: [{ finish_reason: 'stop', message: { content: 'hello' } }] });
   ok(e.value === 'hello', 'a normal answer is returned');
   process.exit(bad ? 1 : 0);
