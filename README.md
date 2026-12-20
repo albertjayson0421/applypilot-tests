@@ -47,4 +47,3 @@ npm run fixture -- <name> --accept
 ```
 
 Limits: jsdom does not run the site's own JavaScript or apply its CSS, so fixtures check detection (questions, types, required/existing/manual, options already in the HTML). Opening custom dropdowns and filling are covered by the live tests. Shadow DOM content is not copied (`meta.shadowHosts` counts the hosts).
-Commit Test
