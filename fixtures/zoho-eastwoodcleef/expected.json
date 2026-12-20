@@ -1,9 +1,9 @@
 [
  {
-  "question": "Upload resumes/CVs in seconds with the autofill option.",
+  "question": "Resume import — Upload resumes/CVs in seconds with the autofill option.",
   "type": "file",
   "required": false,
-  "existing": false,
+  "existing": true,
   "manual": true,
   "options": 0
  },
