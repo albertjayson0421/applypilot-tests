@@ -27,16 +27,20 @@ async function panel({ form, delay = 300 }) {
   await wait(300); $('scan').click(); await idle();
   return { $, idle, seen, store, site, st: () => $('status').textContent };
 }
+const sure = p => (p.store.submitted || []).filter(x => !x.unconfirmed), unsure = p => (p.store.submitted || []).filter(x => x.unconfirmed);
 const THANKS = '<main><h3>Application submitted!</h3><a href="/">Return to the main page</a></main>';
 (async () => {
   // 1. The confirmation comes 22 seconds after the click: the watch finds it and records the application
   let p = await panel({ form: FORM(['Server']), delay: 0 });
   setTimeout(() => (p.site.document.body.innerHTML = THANKS), 22000 + 400);
   p.$('submitapp').click(); await p.idle();
-  ok(/Check the website for the confirmation message\.\nThis tab is watched for 3 more minutes/.test(p.st()) && !p.store.submitted?.length, 'not confirmed in time: said so, and that the tab is watched');
+  ok(/Check the website for the confirmation message\.\nThis tab is watched for 3 more minutes/.test(p.st()) && !sure(p).length, 'not confirmed in time: said so, and that the tab is watched');
+  ok(unsure(p).length === 1 && unsure(p)[0].url === 'https://jobs.example.com/jobs/42' && unsure(p)[0].title === 'Engineer at Acme', 'v0.5.12: the unconfirmed click is kept with its job URL and title');
+  ok(/\nJob title: Engineer at Acme\nJob description URL: https:\/\/jobs\.example\.com\/jobs\/42\nResume: .+\nKept under Submitted applications as not confirmed\.$/.test(p.st()), 'v0.5.12: the status names job title, job description URL and resume');
+  ok(/Not confirmed by the website \(Submit clicked /.test(p.$('submittedList').textContent) && !p.$('submittedPanel').hidden, 'v0.5.12: the list row says it is not confirmed');
   await wait(9000);
   console.log('1:', p.st().split('\n')[0]);
-  ok(/^Submitted successfully: the website shows "Application submitted!/.test(p.st()) && p.store.submitted?.length === 1 && !p.store.jd, 'late confirmation is found: recorded and cleared');
+  ok(/^Submitted successfully: the website shows "Application submitted!/.test(p.st()) && p.store.submitted?.length === 1 && sure(p).length === 1 && !p.store.jd, 'late confirmation is found: recorded and cleared, the unconfirmed row is replaced');
   await wait(4500);
   ok(p.store.submitted.length === 1, 'recorded once');
   // 2. Submit pressed again after the site confirmed: recorded at once, not "Scan form first"
@@ -51,10 +55,6 @@ const THANKS = '<main><h3>Application submitted!</h3><a href="/">Return to the m
   p.$('scan').click(); await p.idle();
   p.site.document.body.innerHTML = THANKS;
   await wait(5000);
-  ok(!p.store.submitted?.length && !/^Submitted successfully/.test(p.st()), 'after a new scan the watch has ended');
-  // 4. The form stays and nothing confirms: never claimed
-  p = await panel({ form: FORM(['Server']), delay: 0 });
-  p.$('submitapp').click(); await p.idle(); await wait(5000);
-  ok(!p.store.submitted?.length && /Check the website/.test(p.st()), 'no confirmation: nothing is claimed');
+  ok(!sure(p).length && !/^Submitted successfully/.test(p.st()), 'after a new scan the watch has ended');
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(2); });

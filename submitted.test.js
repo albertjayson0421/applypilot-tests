@@ -62,6 +62,6 @@ async function panel({ jd = JD, extra = {}, confirmed = true } = {}) {
   // A click that the website does not confirm adds nothing.
   p = await panel({ confirmed: false });
   await p.apply();
-  ok(!/^Submitted successfully/.test(p.st()) && !p.items().length && !(p.store.submitted || []).length, 'unconfirmed submit: nothing is recorded: ' + p.st().slice(0, 80));
+  ok(!/^Submitted successfully/.test(p.st()) && p.items().length === 1 && /Not confirmed by the website/.test(p.items()[0].textContent ?? String(p.items()[0])) && (p.store.submitted || []).length === 1 && p.store.submitted[0].unconfirmed === true, 'unconfirmed submit: kept as not confirmed, never as submitted (v0.5.12): ' + p.st().slice(0, 80));
   console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

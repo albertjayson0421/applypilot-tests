@@ -50,6 +50,6 @@ async function panel({ form, delay = 300 }) {
   // 5. The site never confirms and keeps the form: reported after the full wait, with the count read at the end
   p = await panel({ form: FORM(['Server'], '<div><input type="checkbox" id="c" aria-invalid="true"><label for="c">Send me job alerts</label></div>'), delay: 0 });
   p.$('submitapp').click(); await p.idle(); const t = Date.now(); p.$('submitanyway').click(); await p.idle();
-  ok(/still shows the form with 1 field\(s\) to fix\. Submission not confirmed/.test(p.st()) && Date.now() - t > 12000 && !p.store.submitted?.length, 'no confirmation: not claimed as submitted, reported after the full wait (' + ((Date.now() - t) / 1000).toFixed(0) + 's)');
+  ok(/still shows the form with 1 field\(s\) to fix\. Submission not confirmed/.test(p.st()) && Date.now() - t > 12000 && !(p.store.submitted || []).some(x => !x.unconfirmed) && (p.store.submitted || []).filter(x => x.unconfirmed).length === 1, 'no confirmation: not claimed as submitted, kept as not confirmed (v0.5.12), reported after the full wait (' + ((Date.now() - t) / 1000).toFixed(0) + 's)');
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(2); });
