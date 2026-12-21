@@ -46,7 +46,7 @@ const same = m => JSON.parse(m[1].content).candidates.map(c => ({ id: c.id, simi
     ok(/Best application candidate/.test(e.all()) && /Found in the employer's own list of open jobs \(greenhouse\): this job is open now/.test(e.all()), 'the best candidate says where it was found');
     ok(e.calls.tavily.length <= 4 && e.calls.ai.length === 1, 'no extra search or AI request: ' + e.calls.tavily.length + ' searches, ' + e.calls.ai.length + ' AI');
     ok(/Employer's job list \(greenhouse: acmerobotics.*3 open jobs, 2 with this title/.test(e.all()), 'the diagnostics name the list that was read');
-    ok(e.calls.feeds.every(u => /^https:\/\/(boards-api\.greenhouse\.io|api\.(eu\.)?lever\.co|api\.ashbyhq\.com|apply\.workable\.com|api\.smartrecruiters\.com|[a-z0-9-]+\.recruitee\.com)\//.test(u)), 'only the public job-list addresses are requested');
+    ok(e.calls.feeds.every(u => /^https:\/\/(boards-api\.greenhouse\.io|api\.(eu\.)?lever\.co|api\.ashbyhq\.com|apply\.workable\.com|api\.smartrecruiters\.com|[a-z0-9-]+\.recruitee\.com|www\.careers-page\.com\/api\/v1\.0\/c)\//.test(u)), 'only the public job-list addresses are requested');
   }
   // A board the page itself links to is trusted: the AI calling it unrelated does not remove it.
   { const e = env({ links: [{ url: 'https://jobs.ashbyhq.com/acme/zzz', label: 'Apply on company site' }], results: () => [BOARD], feeds: { 'https://api.ashbyhq.com/posting-api/job-board/acme': { jobs: [{ title: 'Senior Backend Engineer', jobUrl: 'https://jobs.ashbyhq.com/acme/9f8e', location: 'Remote', isListed: true }, { title: 'Hidden', jobUrl: 'https://jobs.ashbyhq.com/acme/h', isListed: false }] } },
