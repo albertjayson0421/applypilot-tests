@@ -13,13 +13,15 @@ const html = fs.readFileSync(path.join(dir, 'panel.html'), 'utf8').replace(/<scr
 const d = new JSDOM(html).window.document;
 const lone = (id) => d.getElementById(id).matches(sel);
 ok(lone('scan') && lone('generate'), 'Scan form and Generate answers take the whole row');
-ok(!lone('clear') && !lone('clearall') && !lone('jdscan'), 'buttons that share a row keep half of it');
+ok(!lone('grant') && !lone('clearall'), 'buttons that share a row keep half of it');
+// v0.5.29: Clear All sits next to Grant site access, Scan job description is under the text boxes, Clear JD is gone.
+ok(!d.getElementById('clear') && d.getElementById('grant').nextElementSibling === d.getElementById('clearall') && lone('jdscan') && (d.getElementById('jobPrompt').compareDocumentPosition(d.getElementById('jdscan')) & 4), 'Apply: Clear All next to Grant site access, Scan job description below the boxes, no Clear JD');
 // v0.5.27: Job Finder's Clear all sits next to Grant site access, at the top of the tab.
 { const g = d.getElementById('findergrant'), c = d.getElementById('finderclear');
   ok(g.parentElement.classList.contains('btn-row') && g.nextElementSibling === c && !c.matches(sel) && !c.closest('.report-row'), 'Job Finder: Clear all is next to Grant site access, half a row each');
   ok(d.getElementById('finder').querySelectorAll('#finderclear').length === 1 && /Empties Job Finder/.test(c.title), 'one Clear all button, with its explanation as a tooltip'); }
 d.getElementById('clearall').hidden = true;
-ok(lone('clear'), 'a button whose partner is hidden takes the whole row');
+ok(lone('grant'), 'a button whose partner is hidden takes the whole row');
 // v0.5.17: a heading inside a panel has space above it; help under a narrow button starts on its own line.
 ok(/(^|\})\s*h3:not\(:first-child\)\{margin-top:\d+px\}/m.test(css) && d.querySelector('#removeResume+small') && d.querySelector('h3:not(:first-child)'), 'Profile headings get space above them');
 ok(/(^|\})\s*button\+small\{display:block/m.test(css) && d.querySelector('#removeResume+small,#removeCover+small'), 'help under a Remove button is on its own line');

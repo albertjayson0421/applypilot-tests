@@ -99,8 +99,8 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
     ok(q.seen.asked === 0 && q.seen.refCalls === 0 && q.$('answer1').value === 'Jane_Doe_Resume.pdf', 'after reopening the panel the confirmed files are used again without a question');
     q.$('generate').click(); await q.idle();
     ok(/^Confirmed /.test(q.seen.gen?.confirmedForThisApplication || '') && /confirmedForThisApplication/.test(q.seen.genSystem || '') && q.$('answer1').value === 'Jane_Doe_Resume.pdf', 'Generate answers receives the confirmed content');
-    q.$('clear').click(); await wait(150);
-    ok(!q.store.tailorSession && q.$('answer1').value === 'saved-resume.pdf' && !/Confirmed files/.test(step(q).textContent), 'clearing the job description deletes them: ' + q.$('answer1').value);
+    q.$('jd').value = ''; q.$('jd').dispatchEvent(new q.w.Event('change')); await wait(150);
+    ok(!q.store.tailorSession && q.$('answer1').value === 'saved-resume.pdf' && !/Confirmed files/.test(step(q).textContent), 'emptying the job description box deletes them (as Clear JD did): ' + q.$('answer1').value);
     q = await panel({ tailor: { on: true, prompt: PROMPT }, extra: { tailorSession: JSON.parse(JSON.stringify(ses)) } });
     q.$('clearall').click(); await q.idle();
     ok(!q.store.tailorSession && step(q).hidden, 'Clear All deletes them');
