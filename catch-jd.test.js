@@ -71,5 +71,18 @@ const LIST = '<html><head><title>Jobs</title></head><body><main><h1>Data Analyst
   ok(/Company\s*Globex Systems/.test(p.$('jobcatch').textContent) && /Job title\s*Not found/.test(p.$('jobcatch').textContent) && /AI could not be asked/.test(p.$('status').textContent), 'AI unavailable: plain facts shown, title marked not found');
   p.$('catchtext').value = 'short'; p.$('jd').value = ''; p.$('catchjd').click(); await p.idle();
   ok(/Enter the job description first/.test(p.$('status').textContent), 'no text: asks for the job description');
+  // v0.5.24: Clear all empties Job Finder and nothing else.
+  p = await mk();
+  p.$('jd').value = 'apply tab text'; p.$('catchtext').value = PROSE; p.$('catchjd').click(); await p.idle(); p.$('findapplication').click(); await p.idle();
+  p.$('finderfilter').value = 'globex'; p.$('finderview').value = 'exact';
+  const before = JSON.stringify(p.store);
+  ok(p.$('joblinkresults').children.length > 0 && p.$('jobcatch').children.length > 0, 'before Clear all: a caught job and results are shown');
+  p.$('finderclear').click(); await p.idle();
+  ok(!p.$('catchtext').value && !p.$('findertitle').value && !p.$('findercompany').value && !p.$('finderfilter').value && p.$('finderview').value === 'all' && !p.$('jobcatch').children.length && !p.$('joblinkresults').children.length, 'Clear all empties the text box, the caught job, the overrides, the filter and the results');
+  ok(JSON.stringify(p.store) === before && p.$('jd').value === 'apply tab text' && /Job Finder cleared/.test(p.$('status').textContent), 'saved settings, keys, profile and the Apply tab are untouched');
+  p.$('finderreport').click(); await p.idle();
+  ok(/Run a search first/.test(p.$('status').textContent), 'the last search is forgotten: Report problem asks for a new search');
+  p.seen.injected.length = 0; p.$('findapplication').click(); await p.idle();
+  ok(p.seen.injected.includes('scanPublicJob') && !/the open page is not read/.test(p.$('joblinkresults').textContent), 'after Clear all a search reads the open page again');
   console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
