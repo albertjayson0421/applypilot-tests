@@ -12,7 +12,9 @@ const sel = rule[1].replace(/\/\*[\s\S]*?\*\//g, '').trim();
 const html = fs.readFileSync(path.join(dir, 'panel.html'), 'utf8').replace(/<script[^>]*><\/script>/g, '');
 const d = new JSDOM(html).window.document;
 const lone = (id) => d.getElementById(id).matches(sel);
-ok(lone('scan') && lone('generate'), 'Scan form and Generate answers take the whole row');
+ok(lone('scan'), 'Scan form takes the whole row');
+// v0.5.30: Generate answers and Generate & Fill share a row.
+ok(d.getElementById('generate').nextElementSibling === d.getElementById('generatefill') && !lone('generate') && !lone('generatefill') && d.getElementById('generatefillhelp'), 'Generate answers and Generate & Fill all answers share one row; the help text stays');
 ok(!lone('grant') && !lone('clearall'), 'buttons that share a row keep half of it');
 // v0.5.29: Clear All sits next to Grant site access, Scan job description is under the text boxes, Clear JD is gone.
 ok(!d.getElementById('clear') && d.getElementById('grant').nextElementSibling === d.getElementById('clearall') && lone('jdscan') && (d.getElementById('jobPrompt').compareDocumentPosition(d.getElementById('jdscan')) & 4), 'Apply: Clear All next to Grant site access, Scan job description below the boxes, no Clear JD');
