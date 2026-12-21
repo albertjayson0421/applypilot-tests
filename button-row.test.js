@@ -14,6 +14,10 @@ const d = new JSDOM(html).window.document;
 const lone = (id) => d.getElementById(id).matches(sel);
 ok(lone('scan') && lone('generate'), 'Scan form and Generate answers take the whole row');
 ok(!lone('clear') && !lone('clearall') && !lone('jdscan'), 'buttons that share a row keep half of it');
+// v0.5.27: Job Finder's Clear all sits next to Grant site access, at the top of the tab.
+{ const g = d.getElementById('findergrant'), c = d.getElementById('finderclear');
+  ok(g.parentElement.classList.contains('btn-row') && g.nextElementSibling === c && !c.matches(sel) && !c.closest('.report-row'), 'Job Finder: Clear all is next to Grant site access, half a row each');
+  ok(d.getElementById('finder').querySelectorAll('#finderclear').length === 1 && /Empties Job Finder/.test(c.title), 'one Clear all button, with its explanation as a tooltip'); }
 d.getElementById('clearall').hidden = true;
 ok(lone('clear'), 'a button whose partner is hidden takes the whole row');
 // v0.5.17: a heading inside a panel has space above it; help under a narrow button starts on its own line.
