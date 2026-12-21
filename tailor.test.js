@@ -53,7 +53,7 @@ const PROMPT = { name: 'prompt.txt', text: 'Summary starts with "With". I posses
   ok(r.data.experience.length === 1 && r.data.skills.length === 1 && r.data.skills[0].items.join() === 'React', 'only supported content stays in the resume');
   const pdf = Buffer.from(r.resume.base64, 'base64').toString('latin1');
   ok(pdf.startsWith('%PDF-1.4') && pdf.trimEnd().endsWith('%%EOF') && r.resume.type === 'application/pdf' && r.resume.size === pdf.length, 'resume is a PDF record');
-  ok(/\(JANE DOE\)/.test(pdf) && pdf.includes('Acme Corp') && !pdf.includes('Initech') && !pdf.includes('Angular') && !pdf.includes('AWS Certified'), 'PDF text holds the kept content only');
+  ok(/\(Jane Doe\)/.test(pdf) && pdf.includes('Acme Corp') && !pdf.includes('Initech') && !pdf.includes('Angular') && !pdf.includes('AWS Certified'), 'PDF text holds the kept content only');
   { const start = Number(pdf.match(/startxref\n(\d+)/)[1]); const offs = [...pdf.slice(start).matchAll(/(\d{10}) 00000 n /g)].map(m => Number(m[1]));
     ok(pdf.slice(start, start + 4) === 'xref' && offs.length > 5 && offs.every((o, i) => pdf.slice(o).startsWith((i + 1) + ' 0 obj')), 'PDF cross-reference table points at every object'); }
   ok(r.cover && Buffer.from(r.cover.base64, 'base64').toString('latin1').includes('Dear Hiring Team,'), 'cover letter PDF holds the letter');
