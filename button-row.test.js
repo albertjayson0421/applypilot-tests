@@ -25,6 +25,6 @@ ok(!d.getElementById('clear') && d.getElementById('grant').nextElementSibling ==
 d.getElementById('clearall').hidden = true;
 ok(lone('grant'), 'a button whose partner is hidden takes the whole row');
 // v0.5.17: a heading inside a panel has space above it; help under a narrow button starts on its own line.
-ok(/(^|\})\s*h3:not\(:first-child\)\{margin-top:\d+px\}/m.test(css) && d.querySelector('#removeResume+small') && d.querySelector('h3:not(:first-child)'), 'Profile headings get space above them');
-ok(/(^|\})\s*button\+small\{display:block/m.test(css) && d.querySelector('#removeResume+small,#removeCover+small'), 'help under a Remove button is on its own line');
+ok(/(^|\})\s*h3:not\(:first-child\)\{margin-top:\d+px\}/m.test(css) && d.querySelector('.btn-row:has(#removeResume)+small') && d.querySelector('h3:not(:first-child)'), 'Profile headings get space above them');
+ok(/(^|\})\s*button\+small\{display:block/m.test(css) && /(^|\})\s*\.btn-row\+small\{display:block/m.test(css) && d.querySelector('.btn-row:has(#removeCover)+small'), 'help under a Remove button is on its own line');
 console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
