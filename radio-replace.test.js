@@ -52,12 +52,13 @@ const html = '<main><form>' + q('a', 'QA_1', 'Do you have hands-on experience bu
   } else ok(false, 'the Yes/No button pair is scanned as a button group: ' + JSON.stringify(lic));
   ok(submitted === 0, 'nothing was submitted');
   w.close();
-  // The card: open for a choice already on the site, closed for a sensitive (manual) one.
+  // The card: open for a choice already on the site. Since v0.5.40 every answer can be changed after generating or filling,
+  // a sensitive (manual) one included (it is still filled only when the user ticks it); only a file stays.
   const replaceable = eval('(' + fn('replaceable') + ')');
   const f = (type, extra = {}) => ({ type, existing: true, options: [{ value: '0', label: 'Yes' }, { value: '1', label: 'No' }], ...extra });
   ok(replaceable(f('radio')) && replaceable(f('button-group')), 'the card of an answered Yes/No question stays editable');
-  ok(!replaceable(f('radio', { manual: true })) && !replaceable(f('button-group', { manual: true })), 'a sensitive question that is filled by hand only stays locked');
-  ok(!replaceable(f('radio', { existing: false })) && replaceable(f('select-one')) && !replaceable(f('checkbox')), 'other kinds of field are unchanged');
+  ok(replaceable(f('radio', { manual: true })) && replaceable(f('button-group', { manual: true })), 'a sensitive question already answered can be changed too');
+  ok(!replaceable(f('radio', { existing: false })) && replaceable(f('select-one')) && replaceable(f('checkbox')) && replaceable(f('date', { datePicker: true })) && !replaceable(f('file')), 'every kind of answered field can be changed except a file');
   const src = require('./lib/page').source();
   ok(/To replace it with the answer here, tick Approve for filling and fill again\.'/.test(src) && !/does not change a choice already made on the site/.test(src), 'the card note says how to replace the choice');
   console.log(bad ? bad + ' FAILED' : 'radio-replace: all passed'); process.exitCode = bad ? 1 : 0;

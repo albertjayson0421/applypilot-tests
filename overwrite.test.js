@@ -33,7 +33,8 @@ async function panel() {
   const p = await panel(); const v = id => p.d.getElementById(id).value;
   const fi = p.card('First name'), li = p.card('Last name'), si = p.card('Seniority'), ri = p.card('Agree');
   ok(!p.$('answer' + fi).disabled && p.$('answer' + fi).value === 'Albert jayson', 'existing text card shows the site value and can be edited');
-  ok(p.$('answer' + ri) && p.$('answer' + ri).disabled, 'existing checkbox card stays locked');
+  // v0.5.40: every card can be changed after generating or filling, the existing tick box included.
+  ok(p.$('answer' + ri) && !p.$('answer' + ri).disabled, 'existing checkbox card can be edited (' + p.$('answer' + ri).tagName + ' ' + [...(p.$('answer' + ri).options || [])].map(o => o.value).join('/') + ' = ' + p.$('answer' + ri).value + ')');
   p.$('generatefill').click(); await p.idle();
   console.log('status:', p.st().replace(/\n/g, ' | '));
   ok(v('a') === 'Albert jayson' && v('b') === 'Arguelles' && v('s') === 'Junior', 'Generate & Fill does not overwrite untouched existing values');
@@ -49,6 +50,9 @@ async function panel() {
   ok(v('s') === 'Senior', 'typed and approved answer replaces the site dropdown value');
   ok(v('b') === 'Arguelles', 'other existing values are untouched');
   ok(!p.$('answer' + fi).disabled && !p.$('approve' + fi).checked, 'card stays editable after the replace, approval is cleared');
+  p.type(ri, 'false'); p.$('approve' + ri).click(); p.$('fill').click(); await p.idle();
+  ok(p.d.getElementById('r').checked === false, 'an edited and approved tick box answer unticks the site box');
+  ok(!p.$('answer' + ri).disabled, 'the tick box card stays editable after the fill');
   // v0.4.72: the site value appeared after the scan. A hand-ticked approval overwrites it; Approve all does not.
   let q = await panel(); let ci = q.card('City'); const qv = id => q.d.getElementById(id).value;
   q.d.getElementById('c').value = '102,015.18';
