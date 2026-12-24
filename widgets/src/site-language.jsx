@@ -1,7 +1,9 @@
 // The menu that switches the language of the site, built with real libraries, in the header or the footer of a page with an application form.
 // ?menu= mui, radix, headless, react-select, antd, select2, tomselect, none · ?at= header, footer (a form of its own in the footer)
 // ?form= boxes (text boxes and a few dropdowns), buttons (nothing but dropdowns that are buttons), choices (Yes / No groups of Radix
-// around a dropdown), step (one question) · ?place=hero the application itself stands in the page header, beside the logo
+// around a dropdown), step (one question), help (groups of Radix with help below the question, one with a switched off option, two with the
+// same ids), none (only the text of a job) · ?place=hero the application itself stands in the page header, beside the logo · ?beside=1 a
+// list of countries stands beside the menu
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as RS from '@radix-ui/react-select';
@@ -53,16 +55,22 @@ function Menu() {
   return null;
 }
 // Its options have their text in a <label> beside them, as in shadcn/ui.
-const Choice = ({ id, label, value, onPick, tied }) => <div className="field"><label id={id + '-q'}>{label}</label>
+const Choice = ({ id, label, value, onPick, tied, help, options = ['Yes', 'No'], off, ids = id }) => <div className="field"><label id={id + '-q'}>{label}</label>{help && <p data-slot="field-description">{help}</p>}
   <RG.Root value={value} onValueChange={onPick} aria-labelledby={tied ? id + '-q' : undefined}>
-    {['Yes', 'No'].map((o) => <div key={o}><RG.Item value={o} id={id + o} className="dot"><RG.Indicator><i className="on" /></RG.Indicator></RG.Item><label htmlFor={id + o}>{o}</label></div>)}
+    {options.map((o) => <div key={o}><RG.Item value={o} id={ids + o} disabled={o === off} className="dot"><RG.Indicator><i className="on" /></RG.Indicator></RG.Item><label htmlFor={ids + o}>{o}</label></div>)}
   </RG.Root></div>;
 const Row = ({ label, children, id }) => <div className="field"><label htmlFor={id}>{label}</label><div>{children}</div></div>;
 function Form() {
-  const [s, set] = useState({ first: '', email: '', country: '', lang: kind === 'step' ? '' : 'English', notice: '', level: '', work: '', visa: '' }), up = (k) => (v) => set((o) => ({ ...o, [k]: v }));
+  const [s, set] = useState({ first: '', email: '', country: '', lang: kind === 'step' ? '' : 'English', notice: '', level: '', work: '', visa: '', adult: '', plan: '' }), up = (k) => (v) => set((o) => ({ ...o, [k]: v }));
   useEffect(() => { window.lab.form = s; }, [s]);
   const text = (k, label, type) => <Row label={label} id={k}><input id={k} type={type || 'text'} value={s[k]} onChange={(e) => up(k)(e.target.value)} /></Row>;
   if (kind === 'step') return <div><p>Preferred language</p><Radix id="pl" value={s.lang} onPick={up('lang')} options={['English', 'German']} prompt="" /><button type="button">Next</button></div>;
+  if (kind === 'none') return <p>We are looking for somebody who likes to build things.</p>;
+  if (kind === 'help') return <form onSubmit={(e) => e.preventDefault()}>
+    <Choice id="adult" label="Are you an adult?" help="Select one option." value={s.adult} onPick={up('adult')} />
+    <Choice id="visa" ids="adult" label="Will you need visa sponsorship?" help="This helps us to plan." value={s.visa} onPick={up('visa')} />
+    <Choice id="plan" label="Which plan fits you?" options={['Free', 'Basic', 'Pro']} off="Free" value={s.plan} onPick={up('plan')} />
+  </form>;
   if (kind === 'choices') return <form onSubmit={(e) => e.preventDefault()}>
     <Choice id="work" label="Are you legally allowed to work in the US?" value={s.work} onPick={up('work')} />
     <Row label="Preferred language" id="pl"><Radix id="pl" value={s.lang} onPick={up('lang')} options={['English', 'German']} /></Row>
@@ -84,7 +92,7 @@ document.addEventListener('pointerdown', (e) => { if (e.target.closest('#site'))
 document.addEventListener('mousedown', (e) => { if (e.target.closest('#site')) window.lab.opened++; }, true);
 document.addEventListener('keydown', (e) => { if (e.target.closest('#site')) window.lab.opened++; }, true);
 createRoot(document.getElementById('root')).render(<>
-  <header><a href="/"><img alt="Logo" width="20" height="20" /></a>{at === 'header' && menu !== 'none' && <div id="site"><Menu /></div>}{hero && <Form />}</header>
+  <header><a href="/"><img alt="Logo" width="20" height="20" /></a>{at === 'header' && menu !== 'none' && <div id="site"><Menu /></div>}{q.get('beside') && <select aria-label="Country"><option>Germany</option><option>France</option></select>}{hero && <Form />}</header>
   <h1>Backend Engineer</h1>{!hero && <Form />}
   <footer>{at === 'footer' && <form id="site" onSubmit={(e) => e.preventDefault()}><Menu /></form>}<p>Example Ltd.</p></footer>
 </>);

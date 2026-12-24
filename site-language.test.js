@@ -3,6 +3,8 @@
 // v0.5.45: the first rule went by the place of the menu among the fields and hid real questions on many forms. Left out is now only a menu
 // in the page's own header, navigation or footer, and one that calls itself a language switcher. In any doubt it is listed.
 // v0.5.46: v0.5.45 still hid the question when the whole application, with nothing but dropdowns, stands in the page header.
+// v0.5.47: the menu was still listed on a step with nothing to type in, on the page of a job, and when the application stands in the footer
+// or a second header; and the question was still hidden beside a dropdown that mentions "search". (All mixtures: language-matrix.test.js.)
 const { page, fn } = require('./lib/page');
 let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c) bad++; };
 const list = (r) => r.fields.map((f) => f.type + ': ' + f.question + (f.existing ? ' = ' + f.existingValue : '')).join(' | ') || 'nothing';
@@ -96,8 +98,43 @@ const questions = {
   'several languages were chosen': [`${two}<fieldset><legend>Which languages do you speak?</legend><select multiple name="languages_select"><option selected>English</option><option selected>French</option><option>Tagalog</option></select></fieldset>`, /^Which languages/],
   'the label has no box of its own (display: contents)': [`${two}<div class="language-select"><label for="q" data-ap-hidden>Language</label>${picked}</div>`, /^Language$/],
 };
+// v0.5.47: the menu (marked data-x) gets no card and is not touched, whatever else the page holds.
+const X = `<select data-x aria-label="Language">${opts('English', 'Deutsch')}</select>`, B = btn('', 'English', 'data-x'), country = `<select aria-label="Country">${opts('Germany', 'France')}</select>`, jd = '<h1>Backend Engineer</h1><p>We are looking for somebody who likes to build things.</p>';
+const step = `<form><label for="np">Notice period</label><select id="np">${opts('None', '1 month')}</select><fieldset><legend>Can you drive?</legend><label><input type="radio" name="d" value="y">Yes</label><label><input type="radio" name="d" value="n">No</label></fieldset><button>Next</button></form>`, login = '<form><input type="email" aria-label="E-mail"><input type="password" aria-label="Password"><button>Log in</button></form>';
+const django = `<form action="/i18n/setlang/" method="post"><select data-x name="language">${opts('English', 'Deutsch')}</select><input type="submit" value="Go"></form>`, apply = `<form>${two}<label for="cv">CV</label><input id="cv" type="file"><button>Send</button></form>`;
+const left = {
+  'a list of countries beside it, the step has nothing to type in': `<header role="banner">${X}${country}</header><main>${step}</main>`,
+  'the same without a role': `<header>${B}${country}</header><main>${step}</main>`,
+  'a switch for the dark mode beside it': `<header role="banner">${X}<label><input type="checkbox">Dark mode</label></header><main>${step}</main>`,
+  'a log-in beside it': `<header role="banner">${X}${login}</header><main>${step}</main>`,
+  'in a small form of its own (Django), above such a step': `<header role="banner">${django}</header><main>${step}</main>`,
+  'in a small form of its own (Django), above the text of a job': `<header role="banner">${django}</header><main>${jd}</main>`,
+  'a job search that takes a CV beside it': `<header><form class="job-search"><input name="q"><input type="file" name="cv"></form>${X}</header><main>${apply}</main>`,
+  'the same as a search region': `<header><div role="search"><input name="q"><input type="file" name="cv"></div>${X}</header><main>${apply}</main>`,
+  'the page of a job, with the logo': `<header>${logo}${btn('Language', 'English', 'data-x')}</header>${jd}`,
+  'the page of a job, with the navigation': `<header>${nav}${B}</header>${jd}`,
+  'the page of a job, with a newsletter in the header': `<header>${logo}${X}<form><input type="email" aria-label="Newsletter"></form></header><main>${jd}</main>`,
+  'the page of a job, a dropdown of MUI with its hidden frame': `<header>${logo}<div class="MuiFormControl-root"><label id="ml">Language</label><div><div data-x role="combobox" tabindex="0" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ml">English</div><input aria-hidden="true" tabindex="-1" value="English"><fieldset aria-hidden="true"><legend><span>Language</span></legend></fieldset></div></div></header>${jd}`,
+  'only an upload that is drawn as a button': `<header>${logo}${B}</header>${jd}<div><label for="cv">Upload your CV</label><input id="cv" type="file" data-ap-hidden></div>`,
+  'the application stands in the footer': `<header>${logo}${nav}${X}</header>${jd}<footer>${apply}</footer>`,
+  'the application stands in a second header': `<header>${logo}${nav}${B}</header><header class="hero">${apply}</header>`,
+  'the application is a popup over the page of a job': `<header>${X}</header><main>${jd}</main><div role="dialog" aria-modal="true">${two}</div>`,
+  'a step of the application is a popup over the page of a job': `<header>${B}</header><main>${jd}</main><div role="dialog" aria-modal="true"><label for="np">Notice period</label><select id="np">${opts('None', '1 month')}</select></div>`,
+};
+// v0.5.47: the question (marked data-x) of an application that stands in the page header has its card.
+const kept = {
+  'a list named research_area beside it': `<header role="banner"><label for="l">Language</label><select data-x id="l">${opts('English', 'German')}</select><label for="r">Field</label><select id="r" name="research_area">${opts('Biology', 'Physics')}</select></header>`,
+  'a dropdown with the prompt "Search…" beside it': `<header role="banner"><label for="l">Language</label><select data-x id="l">${opts('English', 'German')}</select><label for="r">Position</label><input id="r" role="combobox" aria-expanded="false" placeholder="Search…"></header>`,
+  'asked in a sentence, a list of jobs below': `<header class="hero"><h2>Which language should we interview you in?</h2>${B}</header><main><label for="so">Sort by</label><select id="so">${opts('Date', 'Name')}</select></main>`,
+  'marked as required, a job alert below': `<header class="hero"><p>Language *</p>${B}</header><main>${jd}<form><input type="email" aria-label="Get job alerts"></form></main>`,
+  'a second question in its form, a job alert below': `<header class="hero"><form><p>Language</p>${B}<label for="np">Notice period</label><select id="np">${opts('None', '1 month')}</select></form></header><main>${jd}<form><input type="email" aria-label="Get job alerts"></form></main>`,
+};
 (async () => {
   const done = await Promise.all([
+    ...[[left, false], [kept, true]].flatMap(([pages, card]) => Object.entries(pages).map(async ([n, html]) => {
+      const { scan, w, d } = open(html), r = await scan(), has = d.querySelector('[data-x]').hasAttribute('data-applypilot');
+      return [[has === card, `${card ? 'the question has its card' : 'the menu has no card'}: ${n} (${list(r)})`], ...(card ? [] : [[!w.touched, `  and is not opened (${w.touched})`]])];
+    })),
     ...Object.entries(menus).map(async ([n, [html, lang, more]]) => {
       const { scan, w } = open(html, lang), r = await scan(), other = r.fields.filter((f) => !REAL.test(f.question) && !more?.test(f.question));
       return [[!other.length && r.fields.filter((f) => REAL.test(f.question)).length === 3, `no card for the language menu of the site: ${n} (${list(r)})`], [!w.touched, `  and Scan form does not open it (${w.touched} key presses or clicks)`]];
