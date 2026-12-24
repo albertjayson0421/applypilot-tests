@@ -2,6 +2,7 @@
 // listed as a question of the application, and Scan form opened it.
 // v0.5.45: the first rule went by the place of the menu among the fields and hid real questions on many forms. Left out is now only a menu
 // in the page's own header, navigation or footer, and one that calls itself a language switcher. In any doubt it is listed.
+// v0.5.46: v0.5.45 still hid the question when the whole application, with nothing but dropdowns, stands in the page header.
 const { page, fn } = require('./lib/page');
 let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c) bad++; };
 const list = (r) => r.fields.map((f) => f.type + ': ' + f.question + (f.existing ? ' = ' + f.existingValue : '')).join(' | ') || 'nothing';
@@ -52,7 +53,9 @@ const menus = {
   'a page made of web components': [`<site-header>${root(`<header><a href="/"><img alt="Logo"></a><lang-menu>${root(btn('Choose language', 'EN'))}</lang-menu></header>`)}</site-header><apply-form>${root(`<div>${fields}</div>`)}</apply-form>`],
 };
 const page1 = `<header role="banner"><a href="/"><img alt="Logo"></a>${btn('Select language', 'EN')}</header>`;
-const picked = `<select id="q">${opts('English', 'German')}</select>`, radios = (n) => `<fieldset><legend>${n}</legend><label><input type="radio" name="${n}" value="y">Yes</label><label><input type="radio" name="${n}" value="n">No</label></fieldset>`, ticks = (n) => `<fieldset><legend>${n}</legend><label><input type="checkbox" name="${n}">Mornings</label><label><input type="checkbox" name="${n}">Evenings</label></fieldset>`;
+const picked = `<select id="q">${opts('English', 'German')}</select>`, round = (role, id, text) => `<div><button type="button" role="${role}" aria-checked="false" id="${id}"></button><label for="${id}">${text}</label></div>`,
+  radios = (n) => `<div><p>${n}</p><div role="radiogroup">${round('radio', n.length + 'y', 'Yes')}${round('radio', n.length + 'n', 'No')}</div></div>`, ticks = (n) => round('checkbox', 'c' + n.length, n);
+const logo = '<a href="/"><img alt="Logo"></a>', nav = '<nav><a href="/jobs">Jobs</a></nav>', steps = `<p>Language</p>${btn('Language', 'English')}<p>Notice period</p>${btn('Notice period', 'Select')}<button type="button">Next</button>`;
 const questions = {
   'asked in the form, answered with the language of the page': [form(`<div><label for="q">Language</label>${picked}</div><div><label for="z">City</label><input id="z"></div>`), /^Language$/],
   'the first question of a page without a form element': [`<div><label for="q">Language</label><select id="q"><option value="">Select</option>${opts('English', 'German')}</select></div>${fields}`, /^Language$/],
@@ -69,12 +72,18 @@ const questions = {
   'between dropdowns that are buttons': [`<form><p>Country</p>${btn('Country', 'Select')}<p>Language</p>${btn('Language', 'English')}<p>Notice period</p>${btn('Notice period', 'Select')}</form>`, /^Language$/],
   'between dropdowns of Radix': [`<form><p>Country</p>${combo('Country', 'Select country')}<p>Preferred language *</p>${combo('Preferred language', 'English', 'id="language-select"')}<p>Notice</p>${combo('Notice', 'Select notice period')}</form>`, /^Preferred language/],
   'between Yes / No questions': [`${radios('Are you an adult?')}<div class="language-select"><p>Language</p>${btn('Language', 'English')}</div>${radios('Can you drive?')}`, /^Language$/],
-  'between tick boxes': [`${ticks('When can you work?')}<div class="language-select"><p>Language</p>${btn('Language', 'English')}</div>${ticks('When can we call?')}`, /^Language$/],
+  'between tick boxes': [`${ticks('I can start now')}<div class="language-select"><p>Language</p>${btn('Language', 'English')}</div>${ticks('You can call me')}`, /^Language$/],
   'in the page header, with buttons for the other questions': [`<header class="hero"><form><p>Language</p>${btn('Language', 'English')}<p>Notice period</p>${btn('Notice period', 'Select')}<label for="em">Email</label><input id="em" type="email"></form></header>`, /^Language$/],
   'in a form with one text box in the page header, beside the navigation': [`<header class="hero"><nav><a href="/">Jobs</a></nav><form><label for="em">Email</label><input id="em" type="email"><p>Preferred language</p>${combo('Preferred language', 'English')}</form></header><footer><form><input type="email" aria-label="Newsletter"></form></footer>`, /^Preferred language$/],
+  'the application, nothing but dropdowns, is in the page header': [`<header class="hero"><form>${steps}</form></header>`, /^Language$/],
+  'in the page header, beside the logo': [`<header class="hero">${logo}<form>${steps}</form></header>`, /^Language$/],
+  'in the page header, beside the navigation, a newsletter below': [`<header class="hero">${nav}<form>${steps}</form></header><footer><form><input type="email" aria-label="Newsletter"></form></footer>`, /^Language$/],
+  'in the page header, the text of the job in the main part': [`<header class="hero">${nav}<form>${steps}</form></header><main><h1>Backend Engineer</h1><p>Text</p></main>`, /^Language$/],
+  'in the page header, without a form element': [`<header class="hero">${logo}<div>${steps}</div></header>`, /^Language$/],
+  'the only question of a step in the page header': [`<header class="hero">${logo}<form><h2>Which language should we interview you in?</h2>${btn('Language', 'English')}<button type="button">Next</button></form></header>`, /^Language$/],
   'in the header of a card, not answered yet': [`${two}<article><header><label for="q">Language</label><select id="q"><option value="">Select</option>${opts('English', 'German')}</select></header><label for="l">Level</label><select id="l">${opts('A1', 'B1')}</select></article>`, /^Language$/],
   'the header of a card asks for a position: English Teacher': [`<main><header><label for="q">Position</label><select id="q">${opts('English Teacher', 'Cook')}</select></header>${two}</main>`, /^Position$/],
-  'the header of a card asks for a department: IT': [`<main><header><label for="q">Department</label><select id="q">${opts('IT', 'Sales')}</select></header>${two}</main>`, /^Department$/],
+  'the header of a card asks for a department: IT, on a page in Italian': [`<main><header><label for="q">Reparto</label><select id="q">${opts('IT', 'Vendite')}</select></header>${two}</main>`, /^Reparto$/, 'it'],
   'in the footer of the form': [`${page1}<form>${two}<footer><label for="q">Language</label>${picked}<button>Send</button></footer></form>`, /^Language$/],
   'in the header of a popup with the form': [`${page1}<div role="dialog" aria-label="Apply"><header><label for="q">Language</label>${picked}</header>${two}</div>`, /^Language$/],
   'a footer below the form that belongs to it': [`${page1}<form id="apply">${two}</form><footer><label for="q">Preferred language</label><select id="q" form="apply">${opts('English', 'German')}</select></footer>`, /^Preferred language$/],
@@ -93,8 +102,8 @@ const questions = {
       const { scan, w } = open(html, lang), r = await scan(), other = r.fields.filter((f) => !REAL.test(f.question) && !more?.test(f.question));
       return [[!other.length && r.fields.filter((f) => REAL.test(f.question)).length === 3, `no card for the language menu of the site: ${n} (${list(r)})`], [!w.touched, `  and Scan form does not open it (${w.touched} key presses or clicks)`]];
     }),
-    ...Object.entries(questions).map(async ([n, [html, q]]) => {
-      const { scan } = open(html), r = await scan(), hit = r.fields.filter((f) => q.test(f.question));
+    ...Object.entries(questions).map(async ([n, [html, q, lang]]) => {
+      const { scan } = open(html, lang), r = await scan(), hit = r.fields.filter((f) => q.test(f.question));
       return [[hit.length === 1, `a question about languages stays: ${n} (${list(r)})`], ...(html.includes(page1) ? [[!r.fields.some((f) => /^Select language$/.test(f.question)), '  and the menu in the page header is left out']] : [])];
     }),
   ]);

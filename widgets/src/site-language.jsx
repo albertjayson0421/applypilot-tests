@@ -1,9 +1,11 @@
 // The menu that switches the language of the site, built with real libraries, in the header or the footer of a page with an application form.
 // ?menu= mui, radix, headless, react-select, antd, select2, tomselect, none · ?at= header, footer (a form of its own in the footer)
-// ?form= boxes (text boxes and a few dropdowns), buttons (nothing but dropdowns that are buttons), step (one question)
+// ?form= boxes (text boxes and a few dropdowns), buttons (nothing but dropdowns that are buttons), choices (Yes / No groups of Radix
+// around a dropdown), step (one question) · ?place=hero the application itself stands in the page header, beside the logo
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as RS from '@radix-ui/react-select';
+import * as RG from '@radix-ui/react-radio-group';
 import ReactSelect from 'react-select';
 import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions, Label, Field as HField } from '@headlessui/react';
 import { Select as MuiSelect, MenuItem, FormControl, InputLabel } from '@mui/material';
@@ -12,7 +14,7 @@ import $ from 'jquery3';
 import select2 from 'select2';
 import TomSelect from 'tom-select';
 
-const q = new URLSearchParams(location.search), menu = q.get('menu') || 'none', at = q.get('at') || 'header', kind = q.get('form') || 'boxes', named = q.get('name') !== '0';
+const q = new URLSearchParams(location.search), menu = q.get('menu') || 'none', at = q.get('at') || 'header', kind = q.get('form') || 'boxes', named = q.get('name') !== '0', hero = q.get('place') === 'hero';
 const LANGS = ['English', 'Deutsch', 'Español'];
 window.lab = { opened: 0, language: 'English' };
 const chose = (v) => { window.lab.language = v; };
@@ -50,12 +52,22 @@ function Menu() {
   if (menu === 'select2' || menu === 'tomselect') return <Enhanced lib={menu} name={name} />;
   return null;
 }
+// Its options have their text in a <label> beside them, as in shadcn/ui.
+const Choice = ({ id, label, value, onPick, tied }) => <div className="field"><label id={id + '-q'}>{label}</label>
+  <RG.Root value={value} onValueChange={onPick} aria-labelledby={tied ? id + '-q' : undefined}>
+    {['Yes', 'No'].map((o) => <div key={o}><RG.Item value={o} id={id + o} className="dot"><RG.Indicator><i className="on" /></RG.Indicator></RG.Item><label htmlFor={id + o}>{o}</label></div>)}
+  </RG.Root></div>;
 const Row = ({ label, children, id }) => <div className="field"><label htmlFor={id}>{label}</label><div>{children}</div></div>;
 function Form() {
-  const [s, set] = useState({ first: '', email: '', country: '', lang: kind === 'step' ? '' : 'English', notice: '', level: '' }), up = (k) => (v) => set((o) => ({ ...o, [k]: v }));
+  const [s, set] = useState({ first: '', email: '', country: '', lang: kind === 'step' ? '' : 'English', notice: '', level: '', work: '', visa: '' }), up = (k) => (v) => set((o) => ({ ...o, [k]: v }));
   useEffect(() => { window.lab.form = s; }, [s]);
   const text = (k, label, type) => <Row label={label} id={k}><input id={k} type={type || 'text'} value={s[k]} onChange={(e) => up(k)(e.target.value)} /></Row>;
   if (kind === 'step') return <div><p>Preferred language</p><Radix id="pl" value={s.lang} onPick={up('lang')} options={['English', 'German']} prompt="" /><button type="button">Next</button></div>;
+  if (kind === 'choices') return <form onSubmit={(e) => e.preventDefault()}>
+    <Choice id="work" label="Are you legally allowed to work in the US?" value={s.work} onPick={up('work')} />
+    <Row label="Preferred language" id="pl"><Radix id="pl" value={s.lang} onPick={up('lang')} options={['English', 'German']} /></Row>
+    <Choice id="visa" label="Will you need visa sponsorship?" value={s.visa} onPick={up('visa')} tied />
+  </form>;
   if (kind === 'buttons') return <form onSubmit={(e) => e.preventDefault()}>
     <Row label="Country of residence" id="country"><Radix id="country" value={s.country} onPick={up('country')} options={['Germany', 'Philippines']} prompt="Select a country" /></Row>
     <Row label="Preferred language" id="pl"><Radix id="pl" value={s.lang} onPick={up('lang')} options={['English', 'German']} /></Row>
@@ -72,7 +84,7 @@ document.addEventListener('pointerdown', (e) => { if (e.target.closest('#site'))
 document.addEventListener('mousedown', (e) => { if (e.target.closest('#site')) window.lab.opened++; }, true);
 document.addEventListener('keydown', (e) => { if (e.target.closest('#site')) window.lab.opened++; }, true);
 createRoot(document.getElementById('root')).render(<>
-  <header><a href="/"><img alt="Logo" width="20" height="20" /></a>{at === 'header' && <div id="site"><Menu /></div>}</header>
-  <h1>Backend Engineer</h1><Form />
+  <header><a href="/"><img alt="Logo" width="20" height="20" /></a>{at === 'header' && menu !== 'none' && <div id="site"><Menu /></div>}{hero && <Form />}</header>
+  <h1>Backend Engineer</h1>{!hero && <Form />}
   <footer>{at === 'footer' && <form id="site" onSubmit={(e) => e.preventDefault()}><Menu /></form>}<p>Example Ltd.</p></footer>
 </>);
