@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><title>lab</title><style>
+@keyframes out { from { opacity: 1 } to { opacity: 0 } } @keyframes in { from { opacity: 0 } to { opacity: 1 } }
+.pop { background: #fff; border: 1px solid #999; padding: 6px; min-width: 160px } .pop[data-state=open] { animation: in 150ms } .pop[data-state=closed] { animation: out 150ms }
+.modal { position: fixed; left: 40px; top: 10px; width: 520px; background: #fff; border: 1px solid #333; padding: 14px; z-index: 10 } .over { position: fixed; inset: 0; background: rgba(0,0,0,.3) } .inner { padding: 14px }
+.field { margin: 8px 0 } .trig { min-width: 200px; text-align: left }
+</style></head><body><div id="root"></div><script src="/widgets/build/popups.js"></script>
+<script>window.labState=()=>JSON.parse(document.getElementById('state')?.textContent||'{}');</script></body></html>

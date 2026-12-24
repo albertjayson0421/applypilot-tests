@@ -1,7 +1,7 @@
 // v0.5.42: Typeform (topflightapps) "Which role are you applying to?*" is a button that opens a dialog, showing
 // "Type or select an option"; its label's for= names an input that exists only while the dialog is open. Scan found 0 fields.
 // Also: a batch answer whose JSON has a real line break or a stray quote, or is one object, was lost as "Invalid batch JSON".
-const { scanHtml, source } = require('./lib/page');
+const { scanHtml, fn } = require('./lib/page');
 
 const typeform = `<div data-qa="blocktype-dropdown" class="sc-imWYAI"><div id="b9" data-qa-block="true" tabindex="-1" class="iSslRh"><div class="qYuej">
 <div aria-hidden="true" style="position:absolute"></div>
@@ -26,20 +26,18 @@ const typeform = `<div data-qa="blocktype-dropdown" class="sc-imWYAI"><div id="b
   const s2 = (await scanHtml(star)).fields.find((x) => x.type === 'combobox');
   check(s2 && s2.required && /^Which role are you applying to\?/.test(s2.question), 'a * beside the label keeps the field required (' + (s2 && s2.question) + ')');
 
-  // Batch JSON repair: run the parsing block of generate on sample model answers.
-  const src = source();
-  const t = require('fs').readFileSync(require('path').join(require('../ApplyPilot-tests/ext'), 'tailor.js'), 'utf8');
-  const a = src.indexOf("const raw = result.trim()"), b = src.indexOf("if (Array.isArray(parsed?.answers))", a);
-  const parse = new Function('result', t + '\nlet parsed;\n' + src.slice(a, b) + '\nreturn parsed;');
-  const one = parse('{"id":"x","answer":"Yes.\nI worked at an agency \"Azumo\" for 3 years."}');
+  // Batch JSON repair: the answers read from sample model replies (parseAnswers, since v0.5.43).
+  const t = require('fs').readFileSync(require('path').join(require('./ext'), 'tailor.js'), 'utf8');
+  const parse = new Function('reply', 'ids', t + '\n' + fn('parseAnswers') + '\nreturn parseAnswers(reply, ids);');
+  const [one] = parse('{"id":"x","answer":"Yes.\nI worked at an agency \"Azumo\" for 3 years."}', ['x']);
   check(one && /agency "Azumo"/.test(one.answer), 'one object with a line break and stray quotes is read');
-  const list = parse('Here you go:\n[{"id":"a","answer":"Line one\nLine two"},]');
+  const list = parse('Here you go:\n[{"id":"a","answer":"Line one\nLine two"},]', ['a']);
   check(Array.isArray(list) && list[0].answer === 'Line one\nLine two', 'a list with a line break and a trailing comma is read');
-  check(Array.isArray(parse('[{"id":"a","answer":"ok"}]')), 'valid JSON unchanged');
+  check(JSON.stringify(parse('[{"id":"a","answer":"ok"}]', ['a'])) === '[{"id":"a","answer":"ok"}]', 'valid JSON unchanged');
   // Review: an array inside one broken answer object is not the batch list.
-  const cg = parse('{"id":"4","value":["English"],"note":"line1\n line2"}');
-  check(cg && !Array.isArray(cg) && cg.id === '4' && cg.value[0] === 'English', 'a broken single answer holding an array is repaired as the object, not read as the array');
-  let threw = ''; try { parse('no json here'); } catch (e) { threw = e.message; }
+  const [cg] = parse('{"id":"4","value":["English"],"note":"line1\n line2"}', ['4']);
+  check(cg && cg.id === '4' && cg.value[0] === 'English', 'a broken single answer holding an array is repaired as the object, not read as the array');
+  let threw = ''; try { parse('no json here', ['a']); } catch (e) { threw = e.message; }
   check(threw === 'Invalid batch JSON', 'text with no JSON still reports Invalid batch JSON');
   process.exit(bad ? 1 : 0);
 })();

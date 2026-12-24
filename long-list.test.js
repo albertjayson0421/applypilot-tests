@@ -11,5 +11,9 @@ ok(normalizeAnswer({value:'F'},f).value===''&&/choose an available option/.test(
 ok(normalizeAnswer({value:'Fin'},{...f,options:big.slice(0,4)}).value==='','short lists still need an exact option');
 const flat=src.replace(/\s+/g,'');ok(flat.split('if(opts.length>600)opts=[];').length===2&&!flat.includes('if(opts.length>200)opts=[];'),'the scanner keeps lists up to 600 options');
 ok(flat.includes('options:f.options.length>200?[]:f.options'),'lists over 200 options are not sent to the AI');
-ok(/chips\.includes\(picked\)/.test(src)&&src.split("[class*=multi-value],[class*=multiValue],[class*=MultiValue]").length>=4,'multi-select chips count as the selected value in scan and fill');
+// The answers of a dropdown for several choices (react-select). The real libraries, with the fill: chips.test.js.
+const chip=x=>`<div class="select__multi-value"><div class="select__multi-value__label">${x}</div><div role="button" class="select__multi-value__remove" aria-label="Remove ${x}"></div></div>`;
+require('./lib/page').scanHtml(`<form><label for="s">Skills</label><div class="select__control"><div class="select__value-container">${chip('React')}${chip('SQL')}<div class="select__input-container"><input id="s" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-haspopup="true"></div></div></div></form>`).then(r=>{const f=r.fields.find(f=>/Skills/.test(f.question));
+ok(f?.existing&&f.existingValue==='React, SQL','multi-select chips count as the selected value: '+f?.existingValue);
 process.exit(bad?1:0);
+});

@@ -18,6 +18,8 @@ npm run test:matrix   # 12 job platforms: scan + fill with test values; never su
 
 `widgets/pages/*.html` hold Select2, Chosen, Tom Select, Choices.js, flatpickr, MUI, Ant Design and react-datepicker forms. `widgets.test.js` (part of `npm test`) builds them with esbuild, serves them locally and fills them in headless Chrome. Each case checks the library's own state (`window.labState()`), not only the visible text.
 
+`popups.html` holds dropdowns that open a popup (Radix, cmdk as in shadcn/ui, Headless UI, react-select, MUI) in five kinds of form: on the page, in a Radix or MUI dialog, and in hand-made popups (`popup-dropdowns.test.js`). `chips.html` holds dropdowns for several answers (`chips.test.js`). To see that a new check really catches the old bug, run it on an older copy of the extension: `APPLYPILOT_DIR=<folder> node chips.test.js`.
+
 ## Fixture corpus (regression tests from real sites)
 
 Each folder in `fixtures/` is one real application form:
