@@ -19,6 +19,10 @@ const PAGES = {
   // Every answer goes to a slow server, and the question is drawn a moment after the reply.
   '/slow': page("addEventListener('change', (e) => fetch('/reply/1200').then(() => { if (e.target.value === 'p' && e.target.checked) setTimeout(ask, 500); }))", TIMES),
   '/nothing': page('', TIMES),
+  // v0.5.51: a box that is switched off meanwhile gets a second run at once, and that run makes no choice.
+  '/second-run': page("$('#n').addEventListener('input', () => { $('#w').disabled = true; }); addEventListener('change', (e) => { if (e.target.type === 'checkbox') fetch('/reply/1500?' + Math.random()).then(() => { if (e.target.value === 'p' && e.target.checked) setTimeout(ask, 300); }); })", TIMES),
+  // The rows are links to "#", and the site does not stop them from changing the address.
+  '/hash': page("$('#w').addEventListener('input', (e) => { e.target.value = ''; }); const m = $('#m'), b = $('#b'); b.onclick = (e) => { e.preventDefault(); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); }; m.onclick = (e) => { b.textContent = e.target.textContent; m.hidden = true; b.setAttribute('aria-expanded', 'false'); };", '<div><label>Can you relocate?</label><div class="dropdown"><a href="#" id="b" aria-haspopup="true" aria-expanded="false">Choose</a><ul id="m" class="dropdown-menu" hidden><li><a href="#">Yes</a></li><li><a href="#">No</a></li></ul></div></div>'),
   '/text': page(''),
   // The resume goes to the server at once, and the choices take longer than that.
   '/upload': page("$('#cv').addEventListener('change', () => { window.up = 1; fetch('/reply/2600').then(() => { window.up = 2; }); }); addEventListener('change', (e) => { if (e.target.type === 'checkbox') fetch('/reply/250?' + Math.random()); });", TIMES + ['Languages', 'Tools', 'Teams'].map((q) => '<fieldset><legend>' + q + '</legend>' + ['One', 'Two', 'Three', 'Four'].map((x) => '<label><input type="checkbox" name="' + q + '" value="' + x + '"> ' + x + '</label>').join('') + '</fieldset>').join('') + '<p><label for="cv">Resume *</label><br><input type="file" id="cv"></p>'),
@@ -48,6 +52,13 @@ const reply = (f) => (/availability/.test(f.question) ? [f.options.find((o) => /
         await p.press('approveall'); await p.press('fill');
         check((await p.site_(() => document.getElementById('h').value)) === '40' && (await p.site_(() => window.clicks)) === 0, 'approved and filled like any other');
       })),
+      at('a second run', '/second-run', async (p, check) => {
+        await fill(p); const names = await p.names(); check(names.includes(HOURS), 'does not end the wait for the question early: ' + (await p.flat()));
+      }, { reply: (f) => (/availability/.test(f.question) ? f.options.map((o) => o.value) : reply(f)) }),
+      at('links to "#"', '/hash', async (p, check) => {
+        await fill(p); const st = await p.flat(), h = await p.site_(() => [location.hash || location.href.slice(-1), document.getElementById('b').textContent]);
+        check(h[0] === '#' && h[1] === 'Yes' && /^2 filled/.test(st) && !/Page changed/.test(st), 'the address changes and the result of the fill stays: ' + JSON.stringify(h) + ' ' + st);
+      }, { reply: (f) => (/relocate/.test(f.question) ? 'Yes' : reply(f)) }),
       at('Generate & Fill', '/server', async (p, check) => {
         await p.press('generatefill'); const h = await p.site_(() => [document.getElementById('h')?.value, window.clicks]);
         check(h[0] === '40' && h[1] === 0, 'the question that came late is filled, too, and nothing is submitted: ' + JSON.stringify(h) + ' ' + (await p.flat()));
