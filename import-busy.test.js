@@ -2,7 +2,7 @@
 // While it runs nothing else is filled; if it does not finish within a minute the fill stops and says so.
 const { JSDOM } = require('jsdom'); const fs = require('fs'); const path = require('path');
 const dir = require('./ext'); const { page } = require('./lib/page');
-let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c) bad++; };
+const together = require('./lib/cases');
 const html = fs.readFileSync(path.join(dir, 'panel.html'), 'utf8').replace(/<script[^>]*><\/script>/g, '');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 // Structure of the Workable application form and its import popup (report 2026-12-17).
@@ -60,18 +60,24 @@ async function go(ms) {
   return { p, im, re, fn, early, took: Date.now() - t };
 }
 (async () => {
-  // 1. The popup stands still at 95% for a while, then the site finishes.
-  let r = await go(7000);
-  ok(r.early === '', 'nothing is typed into the form while the popup is open');
-  ok(r.took >= 7000, 'the fill waits for the popup to close');
-  ok(r.p.note(r.im) === 'Filled successfully', 'the import is reported as filled: ' + r.p.note(r.im));
-  ok(r.p.d.getElementById('fn').value === 'Albert', 'the other answers are filled after the import');
-  // 2. The popup never closes.
-  r = await go(0);
-  ok(r.took >= 55000 && r.took < 75000, 'the fill waits about a minute, not for ever: ' + Math.round(r.took / 1000) + 's');
-  ok(/still processing the resume import/.test(r.p.note(r.im)), 'the import card says the site is still processing: ' + r.p.note(r.im));
-  ok(r.p.d.getElementById('fn').value === '', 'nothing is filled under the popup');
-  ok(r.p.seen.own === 0, 'the resume is not uploaded a second time');
-  ok(r.p.$('approve' + r.fn).checked && /not filled yet/.test(r.p.st()), 'the other answers stay approved for the next fill');
+  const bad = await together([
+    // 1. The popup stands still at 95% for a while, then the site finishes.
+    async (ok) => {
+      const r = await go(7000);
+      ok(r.early === '', 'nothing is typed into the form while the popup is open');
+      ok(r.took >= 7000, 'the fill waits for the popup to close');
+      ok(r.p.note(r.im) === 'Filled successfully', 'the import is reported as filled: ' + r.p.note(r.im));
+      ok(r.p.d.getElementById('fn').value === 'Albert', 'the other answers are filled after the import');
+    },
+    // 2. The popup never closes.
+    async (ok) => {
+      const r = await go(0);
+      ok(r.took >= 55000 && r.took < 75000, 'the fill waits about a minute, not for ever: ' + Math.round(r.took / 1000) + 's');
+      ok(/still processing the resume import/.test(r.p.note(r.im)), 'the import card says the site is still processing: ' + r.p.note(r.im));
+      ok(r.p.d.getElementById('fn').value === '', 'nothing is filled under the popup');
+      ok(r.p.seen.own === 0, 'the resume is not uploaded a second time');
+      ok(r.p.$('approve' + r.fn).checked && /not filled yet/.test(r.p.st()), 'the other answers stay approved for the next fill');
+    },
+  ]);
   process.exit(bad ? 1 : 0);
 })();

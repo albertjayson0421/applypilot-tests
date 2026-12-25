@@ -2,7 +2,7 @@
 // (a captcha or a slow server), so the application was not recorded and pressing Submit again said "Scan form first".
 const { JSDOM } = require('jsdom'); const fs = require('fs'); const path = require('path');
 const dir = require('./ext'); const { page } = require('./lib/page');
-let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c) bad++; };
+const together = require('./lib/cases');
 const html = fs.readFileSync(path.join(dir, 'panel.html'), 'utf8').replace(/<script[^>]*><\/script>/g, '');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const box = (n, on) => `<div class="checkbox__wrapper"><input type="checkbox" id="q_${n}" name="q_${n}" aria-invalid="${on ? 'false' : 'true'}"${on ? ' checked' : ''}><label for="q_${n}">${n}</label></div>`;
@@ -31,30 +31,38 @@ const sure = p => (p.store.submitted || []).filter(x => !x.unconfirmed), unsure 
 const THANKS = '<main><h3>Application submitted!</h3><a href="/">Return to the main page</a></main>';
 (async () => {
   // 1. The confirmation comes 22 seconds after the click: the watch finds it and records the application
-  let p = await panel({ form: FORM(['Server']), delay: 0 });
-  setTimeout(() => (p.site.document.body.innerHTML = THANKS), 22000 + 400);
-  p.$('submitapp').click(); await p.idle();
-  ok(/Check the website for the confirmation message\.\nThis tab is watched for 3 more minutes/.test(p.st()) && !sure(p).length, 'not confirmed in time: said so, and that the tab is watched');
-  ok(unsure(p).length === 1 && unsure(p)[0].url === 'https://jobs.example.com/jobs/42' && unsure(p)[0].title === 'Engineer at Acme', 'v0.5.12: the unconfirmed click is kept with its job URL and title');
-  ok(/\nJob title: Engineer at Acme\nJob description URL: https:\/\/jobs\.example\.com\/jobs\/42\nResume: .+\nKept under Submitted applications as not confirmed\.$/.test(p.st()), 'v0.5.12: the status names job title, job description URL and resume');
-  ok(/Not confirmed by the website \(Submit clicked /.test(p.$('submittedList').textContent) && !p.$('submittedPanel').hidden, 'v0.5.12: the list row says it is not confirmed');
-  await wait(9000);
-  console.log('1:', p.st().split('\n')[0]);
-  ok(/^Submitted successfully: the website shows "Application submitted!/.test(p.st()) && p.store.submitted?.length === 1 && sure(p).length === 1 && !p.store.jd, 'late confirmation is found: recorded and cleared, the unconfirmed row is replaced');
-  await wait(4500);
-  ok(p.store.submitted.length === 1, 'recorded once');
-  // 2. Submit pressed again after the site confirmed: recorded at once, not "Scan form first"
-  p = await panel({ form: FORM(['Server']), delay: 0 });
-  p.$('submitapp').click(); await p.idle();
-  p.site.document.body.innerHTML = THANKS;
-  p.$('submitapp').click(); await p.idle();
-  ok(/^Submitted successfully/.test(p.st()) && p.store.submitted?.length === 1 && p.seen.clicks === 1, 'Submit again on the confirmation page records the application, nothing is clicked twice');
-  // 3. Another action ends the watch: a later confirmation wording is not taken for this application
-  p = await panel({ form: FORM(['Server']), delay: 0 });
-  p.$('submitapp').click(); await p.idle();
-  p.$('scan').click(); await p.idle();
-  p.site.document.body.innerHTML = THANKS;
-  await wait(5000);
-  ok(!sure(p).length && !/^Submitted successfully/.test(p.st()), 'after a new scan the watch has ended');
-  process.exit(bad ? 1 : 0);
+  const bad = await together([
+    async (ok, log) => {
+      let p = await panel({ form: FORM(['Server']), delay: 0 });
+      setTimeout(() => (p.site.document.body.innerHTML = THANKS), 22000 + 400);
+      p.$('submitapp').click(); await p.idle();
+      ok(/Check the website for the confirmation message\.\nThis tab is watched for 3 more minutes/.test(p.st()) && !sure(p).length, 'not confirmed in time: said so, and that the tab is watched');
+      ok(unsure(p).length === 1 && unsure(p)[0].url === 'https://jobs.example.com/jobs/42' && unsure(p)[0].title === 'Engineer at Acme', 'v0.5.12: the unconfirmed click is kept with its job URL and title');
+      ok(/\nJob title: Engineer at Acme\nJob description URL: https:\/\/jobs\.example\.com\/jobs\/42\nResume: .+\nKept under Submitted applications as not confirmed\.$/.test(p.st()), 'v0.5.12: the status names job title, job description URL and resume');
+      ok(/Not confirmed by the website \(Submit clicked /.test(p.$('submittedList').textContent) && !p.$('submittedPanel').hidden, 'v0.5.12: the list row says it is not confirmed');
+      await wait(9000);
+      log('1:', p.st().split('\n')[0]);
+      ok(/^Submitted successfully: the website shows "Application submitted!/.test(p.st()) && p.store.submitted?.length === 1 && sure(p).length === 1 && !p.store.jd, 'late confirmation is found: recorded and cleared, the unconfirmed row is replaced');
+      await wait(4500);
+      ok(p.store.submitted.length === 1, 'recorded once');
+    },
+    // 2. Submit pressed again after the site confirmed: recorded at once, not "Scan form first"
+    async (ok, log) => {
+      let p = await panel({ form: FORM(['Server']), delay: 0 });
+      p.$('submitapp').click(); await p.idle();
+      p.site.document.body.innerHTML = THANKS;
+      p.$('submitapp').click(); await p.idle();
+      ok(/^Submitted successfully/.test(p.st()) && p.store.submitted?.length === 1 && p.seen.clicks === 1, 'Submit again on the confirmation page records the application, nothing is clicked twice');
+    },
+    // 3. Another action ends the watch: a later confirmation wording is not taken for this application
+    async (ok, log) => {
+      let p = await panel({ form: FORM(['Server']), delay: 0 });
+      p.$('submitapp').click(); await p.idle();
+      p.$('scan').click(); await p.idle();
+      p.site.document.body.innerHTML = THANKS;
+      await wait(5000);
+      ok(!sure(p).length && !/^Submitted successfully/.test(p.st()), 'after a new scan the watch has ended');
+    },
+  ]);
+  console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(2); });

@@ -32,7 +32,7 @@ const bamboo = `<form id="job-application-form">
 
   const b = (await scanHtml(bamboo)).fields;
   const q = b.map(f => f.question);
-  const st = b.find(f => f.question === 'State'), co = b.find(f => f.question === 'Country'), up = b.find(f => f.type === 'file');
+  const st = b.find(f => /^State( \*)?$/.test(f.question)), co = b.find(f => /^Country( \*)?$/.test(f.question)), up = b.find(f => f.type === 'file');
   check(!!st && st.type === 'combobox' && !st.existing, 'BambooHR: dropdown named "State", not "State –Select–" (got ' + q.join(' | ') + ')');
   check(!!co && co.existing && co.existingValue === 'United States', 'BambooHR: dropdown named "Country" with its value kept separately');
   check(!!st && st.required && !!co && co.required, 'BambooHR: dropdowns are required (from the hidden native select)');

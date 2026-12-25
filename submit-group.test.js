@@ -3,7 +3,7 @@
 // "Thank you for applying" page (shown a few seconds later) was missed and "Submission not confirmed" was reported.
 const { JSDOM } = require('jsdom'); const fs = require('fs'); const path = require('path');
 const dir = require('./ext'); const { page } = require('./lib/page');
-let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c) bad++; };
+const together = require('./lib/cases');
 const html = fs.readFileSync(path.join(dir, 'panel.html'), 'utf8').replace(/<script[^>]*><\/script>/g, '');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const box = (n, on) => `<div class="checkbox__wrapper"><input type="checkbox" id="q_${n}" name="q_${n}" aria-invalid="${on ? 'false' : 'true'}"${on ? ' checked' : ''}><label for="q_${n}">${n}</label></div>`;
@@ -30,26 +30,38 @@ async function panel({ form, delay = 300 }) {
 }
 (async () => {
   // 1. Some boxes ticked: the question is answered, Submit is not blocked
-  let p = await panel({ form: FORM(['Server', 'Cloud']) });
-  p.$('submitapp').click(); await p.idle();
-  console.log('1:', p.st().split('\n')[0]);
-  ok(p.seen.clicks === 1 && /^Submitted successfully/.test(p.st()), 'a tick-box question with some boxes ticked does not block Submit');
-  // 2. No box ticked: still reported
-  p = await panel({ form: FORM([]) });
-  p.$('submitapp').click(); await p.idle();
-  ok(p.seen.clicks === 0 && /Submit blocked/.test(p.st()) && /5 fields on the website empty or invalid: Server; Desktop/.test(p.st()), 'a tick-box question with no box ticked still blocks: ' + p.st().split('\n')[1]);
-  // 3. A single required consent box is not part of an answered group
-  p = await panel({ form: FORM(['Server'], '<div><input type="checkbox" id="c" aria-invalid="true"><label for="c">I agree to the privacy policy</label></div>') });
-  p.$('submitapp').click(); await p.idle();
-  ok(p.seen.clicks === 0 && /1 field on the website empty or invalid: I agree to the privacy policy/.test(p.st()), 'a lone unticked consent box still blocks: ' + p.st().split('\n')[1]);
-  // 4. Submit anyway with a field the site still marks, and the site needs 7 seconds to show its confirmation page
-  p = await panel({ form: FORM(['Server'], '<div><input type="checkbox" id="c" aria-invalid="true"><label for="c">Send me job alerts</label></div>'), delay: 7000 });
-  p.$('submitapp').click(); await p.idle(); p.$('submitanyway').click(); await p.idle();
-  console.log('4:', p.st().split('\n')[0]);
-  ok(p.seen.clicks === 1 && /^Submitted successfully: the website shows "Thank you for applying/.test(p.st()) && p.store.submitted?.length === 1, 'the confirmation page that comes 7 seconds after the click is found and the application is recorded');
-  // 5. The site never confirms and keeps the form: reported after the full wait, with the count read at the end
-  p = await panel({ form: FORM(['Server'], '<div><input type="checkbox" id="c" aria-invalid="true"><label for="c">Send me job alerts</label></div>'), delay: 0 });
-  p.$('submitapp').click(); await p.idle(); const t = Date.now(); p.$('submitanyway').click(); await p.idle();
-  ok(/still shows the form with 1 field\(s\) to fix\. Submission not confirmed/.test(p.st()) && Date.now() - t > 12000 && !(p.store.submitted || []).some(x => !x.unconfirmed) && (p.store.submitted || []).filter(x => x.unconfirmed).length === 1, 'no confirmation: not claimed as submitted, kept as not confirmed (v0.5.12), reported after the full wait (' + ((Date.now() - t) / 1000).toFixed(0) + 's)');
-  process.exit(bad ? 1 : 0);
+  const bad = await together([
+    async (ok, log) => {
+      let p = await panel({ form: FORM(['Server', 'Cloud']) });
+      p.$('submitapp').click(); await p.idle();
+      log('1:', p.st().split('\n')[0]);
+      ok(p.seen.clicks === 1 && /^Submitted successfully/.test(p.st()), 'a tick-box question with some boxes ticked does not block Submit');
+    },
+    // 2. No box ticked: still reported
+    async (ok, log) => {
+      let p = await panel({ form: FORM([]) });
+      p.$('submitapp').click(); await p.idle();
+      ok(p.seen.clicks === 0 && /Submit blocked/.test(p.st()) && /5 fields on the website empty or invalid: Server; Desktop/.test(p.st()), 'a tick-box question with no box ticked still blocks: ' + p.st().split('\n')[1]);
+    },
+    // 3. A single required consent box is not part of an answered group
+    async (ok, log) => {
+      let p = await panel({ form: FORM(['Server'], '<div><input type="checkbox" id="c" aria-invalid="true"><label for="c">I agree to the privacy policy</label></div>') });
+      p.$('submitapp').click(); await p.idle();
+      ok(p.seen.clicks === 0 && /1 field on the website empty or invalid: I agree to the privacy policy/.test(p.st()), 'a lone unticked consent box still blocks: ' + p.st().split('\n')[1]);
+    },
+    // 4. Submit anyway with a field the site still marks, and the site needs 7 seconds to show its confirmation page
+    async (ok, log) => {
+      let p = await panel({ form: FORM(['Server'], '<div><input type="checkbox" id="c" aria-invalid="true"><label for="c">Send me job alerts</label></div>'), delay: 7000 });
+      p.$('submitapp').click(); await p.idle(); p.$('submitanyway').click(); await p.idle();
+      log('4:', p.st().split('\n')[0]);
+      ok(p.seen.clicks === 1 && /^Submitted successfully: the website shows "Thank you for applying/.test(p.st()) && p.store.submitted?.length === 1, 'the confirmation page that comes 7 seconds after the click is found and the application is recorded');
+    },
+    // 5. The site never confirms and keeps the form: reported after the full wait, with the count read at the end
+    async (ok, log) => {
+      let p = await panel({ form: FORM(['Server'], '<div><input type="checkbox" id="c" aria-invalid="true"><label for="c">Send me job alerts</label></div>'), delay: 0 });
+      p.$('submitapp').click(); await p.idle(); const t = Date.now(); p.$('submitanyway').click(); await p.idle();
+      ok(/still shows the form with 1 field\(s\) to fix\. Submission not confirmed/.test(p.st()) && Date.now() - t > 12000 && !(p.store.submitted || []).some(x => !x.unconfirmed) && (p.store.submitted || []).filter(x => x.unconfirmed).length === 1, 'no confirmation: not claimed as submitted, kept as not confirmed (v0.5.12), reported after the full wait (' + ((Date.now() - t) / 1000).toFixed(0) + 's)');
+    },
+  ]);
+  console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(2); });

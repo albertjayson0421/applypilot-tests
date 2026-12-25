@@ -1,0 +1,10 @@
+{
+  "url": "https://www.comeet.co/jobs/88.007/36.272/apply?token=[token]&company-name=brightdata&company-uid=88.007&position-uid=36.272&position-slug=ai-account-executive---ca&embedded=true&version=rc-318-10&referrer=www.comeet.com&coref=undefined&field-phone-country-selector=true&candidate-source-storage=true&pageUrl=https%253A%252F%252Fwww.comeet.com%252Fjobs%252Fbrightdata%252F88.007%252Fai-account-executive---ca%252F36.272&urlWithCompanyName=false",
+  "pageUrl": "https://www.comeet.com/jobs/brightdata/88.007/ai-account-executive---ca/36.272",
+  "source": "live capture",
+  "captured": "2026-12-25",
+  "extensionVersion": "0.5.49",
+  "truncated": false,
+  "shadowHosts": 0,
+  "note": "v0.5.50: two questions are dropdowns built from a link and a plain list (AngularJS, ui-bootstrap). They were listed without options, without their required mark, as 'Choose answer for …', and were not filled."
+}

@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><title>lab</title><script>
+// Dropdowns built as a plain menu behind a button or link. ?lib= says with which real library (and its style sheet):
+//   comeet: AngularJS + ui-bootstrap + Bootstrap 3, the markup of the Comeet form; bs3, bs4, bs5: Bootstrap with the few lines of a site
+//   that write the choice into the button; react-bootstrap, radix, headless, mui: widgets/src/menus.jsx
+const lib = new URLSearchParams(location.search).get('lib'), N = '/node_modules/', css = (p) => document.write('<link rel="stylesheet" href="' + N + p + '">'), js = (p) => document.write('<script src="' + p + '"><\/script>');
+if (/comeet|bs3/.test(lib)) css('bootstrap3/dist/css/bootstrap.min.css');
+if (lib === 'bs4') css('bootstrap4/dist/css/bootstrap.min.css');
+if (/bs5|react-bootstrap/.test(lib)) css('bootstrap5/dist/css/bootstrap.min.css');
+</script><style>
+@keyframes out { from { opacity: 1 } to { opacity: 0 } } .pop { background: #fff; border: 1px solid #999; padding: 6px; min-width: 160px } .pop[data-state=closed] { animation: out 150ms }
+.field { margin: 8px 0 } .trig { min-width: 200px; text-align: left }
+</style></head><body><div id="root"></div>
+<template id="comeet"><main ng-app="lab" ng-controller="form"><h1>Account Executive</h1>
+<div dropdown class="dropdown"><a dropdown-toggle class="dropdown-toggle" href="">Share</a><ul class="dropdown-menu"><li><a href="" ng-click="s.did='copy'">Copy link</a></li><li><a href="" ng-click="s.did='mail'">Send by email</a></li></ul></div>
+<form ng-submit="s.submits=s.submits+1"><div><label for="name">Full name</label><input id="name" ng-model="s.name"></div>
+<ul class="questions"><li ng-repeat="question in questions" class="question"><fieldset class="fieldset"><div class="question-header"><legend class="question-title" id="{{::question.id}}"> {{::question.title}} <span class="required-asterisk" ng-if="question.isRequired" title="Required">*</span></legend></div>
+<div><div dropdown class="dropdown left"><label><a dropdown-toggle class="dropdown-toggle focusHighlight" href="" name="{{::question.title}}" id="{{::question.title}}" aria-label="Choose answer for {{::question.title}}"> {{ question.answers[0].title || 'Choose' }} &nbsp;<i class="caret"></i></a></label>
+<ul class="dropdown-menu"><li ng-repeat="option in question.options" ng-class="{active:question.answers[0].title==option.title}"><a href="" class="notBranded" ng-click="question.answers[0] = option; $event.preventDefault();"><div class="option-title">{{::option.title}}</div><div ng-if="option.explanation.length" class="option-description">{{::option.explanation}}</div></a></li></ul></div></div></fieldset></li></ul>
+<div><label>Your draft</label><div dropdown class="dropdown"><a dropdown-toggle class="dropdown-toggle" href="">Actions</a><ul class="dropdown-menu"><li><a href="" ng-click="s.did='save'">Save</a></li><li><a href="" ng-click="s.did='delete'">Delete</a></li></ul></div></div>
+<button type="submit">Submit application</button></form></main></template>
+<template id="bs3"><main><h1>Backend Engineer</h1><div class="btn-group"><button class="btn dropdown-toggle" data-toggle="dropdown">Share <span class="caret"></span></button><ul class="dropdown-menu"><li><a href="#">Copy link</a></li><li><a href="#">Send by email</a></li></ul></div>
+<form><div><label for="name">Full name</label><input id="name"></div>
+<div class="form-group"><label>Are you legally authorized to work in the US? <span>*</span></label><div class="dropdown" data-k="auth"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><b>Select</b> <span class="caret"></span></button><ul class="dropdown-menu"><li><a href="#">Yes</a></li><li><a href="#">No</a></li></ul></div></div>
+<div class="form-group"><label>Notice period</label><div class="dropdown" data-k="notice"><button class="btn btn-default dropdown-toggle" data-toggle="dropdown"><b>Select your notice period</b> <span class="caret"></span></button><ul class="dropdown-menu"><li class="dropdown-header">Most chosen</li><li><a href="#">Immediately</a></li><li><a href="#">2 weeks</a></li><li role="separator" class="divider"></li><li><a href="#">1 month</a></li><li class="disabled"><a href="#">Not decided</a></li></ul></div></div>
+<div class="form-group"><label>Resume</label><div class="dropdown"><button class="btn dropdown-toggle" data-toggle="dropdown"><b>Choose file</b> <span class="caret"></span></button><ul class="dropdown-menu"><li><a href="#">From this computer</a></li><li><a href="#">From Google Drive</a></li></ul></div></div>
+<div class="form-group"><label>Your draft</label><div class="dropdown"><button class="btn dropdown-toggle" data-toggle="dropdown">Actions <span class="caret"></span></button><ul class="dropdown-menu"><li><a href="#">Save</a></li><li><a href="#">Delete</a></li></ul></div></div>
+<button type="submit">Submit application</button></form></main></template>
+<template id="bs4"><nav><ul class="nav"><li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Choose a department</a><div class="dropdown-menu"><a class="dropdown-item" href="/jobs/sales">Sales</a><a class="dropdown-item" href="/jobs/engineering">Engineering</a></div></li></ul></nav>
+<main><h1>Backend Engineer</h1><form><div><label for="name">Full name</label><input id="name"></div>
+<div class="form-group"><label>Are you legally authorized to work in the US? <span>*</span></label><div class="dropdown" data-k="auth"><button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Select</button><div class="dropdown-menu"><a class="dropdown-item" href="#">Yes</a><a class="dropdown-item" href="#">No</a></div></div></div>
+<div class="form-group"><label>Notice period</label><div class="dropdown" data-k="notice"><button class="btn btn-secondary dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Select your notice period</button><div class="dropdown-menu"><h6 class="dropdown-header">Most chosen</h6><a class="dropdown-item" href="#">Immediately</a><a class="dropdown-item" href="#">2 weeks</a><div class="dropdown-divider"></div><a class="dropdown-item" href="#">1 month</a><a class="dropdown-item disabled" href="#">Not decided</a></div></div></div>
+<div class="form-group"><label>Your draft</label><div class="dropdown"><button class="btn dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Actions</button><div class="dropdown-menu"><a class="dropdown-item" href="#">Save</a><a class="dropdown-item" href="#">Delete</a></div></div></div>
+<button type="submit">Submit application</button></form></main></template>
+<template id="bs5"><main><h1>Backend Engineer</h1><form><div><label for="name">Full name</label><input id="name"></div>
+<div class="mb-3"><label>Are you legally authorized to work in the US? <span>*</span></label><div class="dropdown" data-k="auth"><button class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Choose…</button><ul class="dropdown-menu"><li><button class="dropdown-item">Yes</button></li><li><button class="dropdown-item">No</button></li></ul></div></div>
+<div class="mb-3"><label>Notice period</label><div class="dropdown" data-k="notice"><button class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Select your notice period</button><ul class="dropdown-menu"><li><input type="text" class="form-control" placeholder="Search"></li><li><button class="dropdown-item">Immediately</button></li><li><button class="dropdown-item">2 weeks</button></li><li><hr class="dropdown-divider"></li><li><button class="dropdown-item">1 month</button></li><li><button class="dropdown-item" disabled>Not decided</button></li></ul></div></div>
+<div class="mb-3"><label>Skills</label><div class="dropdown"><button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Select</button><ul class="dropdown-menu"><li><label class="dropdown-item"><input type="checkbox"> React</label></li><li><label class="dropdown-item"><input type="checkbox"> Go</label></li></ul></div></div>
+<div class="mb-3"><label>Your draft</label><div class="dropdown"><button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Actions</button><ul class="dropdown-menu"><li><button class="dropdown-item" type="button">Save</button></li><li><button class="dropdown-item" type="button">Delete</button></li></ul></div></div>
+<button type="submit">Submit application</button></form></main></template>
+<script>
+const own = document.getElementById(lib);
+window.labState = () => JSON.parse(document.getElementById('state')?.textContent || '{}');
+if (own) document.getElementById('root').innerHTML = own.innerHTML;
+if (lib === 'comeet') {
+  js(N + 'angular/angular.min.js'); js(N + 'angular-ui-bootstrap/ui-bootstrap-tpls.min.js');
+  // Before AngularJS, which looks for its module at the same moment.
+  document.addEventListener('DOMContentLoaded', () => {
+    let sc;
+    angular.module('lab', ['ui.bootstrap']).controller('form', ['$scope', ($scope) => {
+      sc = $scope; $scope.s = { name: '', did: '', submits: 0 };
+      $scope.questions = [{ id: 'q1', title: 'Are you legally authorized to work in the US?', isRequired: true, options: [{ title: 'Yes' }, { title: 'No' }], answers: [] },
+        { id: 'q2', title: 'Notice period', options: [{ title: 'Immediately', explanation: 'You can start next Monday' }, { title: '2 weeks', explanation: 'The usual case' }, { title: '1 month' }], answers: [] }];
+    }]);
+    window.labState = () => ({ ...sc.s, auth: sc.questions[0].answers[0]?.title || '', notice: sc.questions[1].answers[0]?.title || '' });
+  });
+} else if (own) {
+  const s = { auth: '', notice: '', did: '', submits: 0 };
+  js(N + 'jquery3/dist/jquery.min.js'); js(N + (lib === 'bs5' ? 'bootstrap5/dist/js/bootstrap.bundle.min.js' : lib === 'bs4' ? 'bootstrap4/dist/js/bootstrap.bundle.min.js' : 'bootstrap3/dist/js/bootstrap.min.js'));
+  // The lines a site adds itself: the choice goes into the button, the chosen row is marked.
+  addEventListener('click', (e) => {
+    const row = e.target.closest('.dropdown-menu a,.dropdown-menu button'), box = row?.closest('[data-k]'); if (!row) return;
+    if (row.closest('.disabled') || row.disabled) return e.preventDefault();
+    if (row.getAttribute('href') === '#') e.preventDefault();
+    if (!box) return void (s.did = row.textContent);
+    s[box.dataset.k] = row.textContent; const t = box.querySelector('[data-toggle],[data-bs-toggle]'); (t.querySelector('b') || t).textContent = row.textContent;
+    for (const x of box.querySelectorAll('.active')) { x.classList.remove('active'); x.removeAttribute('aria-current'); x.querySelector('.tick')?.remove(); }
+    (row.closest('li') && lib === 'bs3' ? row.closest('li') : row).classList.add('active'); if (lib === 'bs5') row.setAttribute('aria-current', 'true'); if (lib === 'bs4') row.insertAdjacentHTML('beforeend', '<svg class="tick" width="9" height="9"><path d="M0 0L9 9"/></svg>');
+  });
+  addEventListener('submit', (e) => { e.preventDefault(); s.submits++; });
+  window.labState = () => ({ ...s, name: document.getElementById('name').value });
+} else js('/widgets/build/menus.js');
+</script></body></html>

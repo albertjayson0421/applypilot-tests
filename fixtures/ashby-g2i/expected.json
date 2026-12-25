@@ -1,0 +1,122 @@
+[
+ {
+  "question": "I agree that G2i may contact me via email, SMS, WhatsApp or phone call regarding potential work opportunities.",
+  "type": "button-group",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 2
+ },
+ {
+  "question": "Preferred languages (select up to 5)",
+  "type": "checkbox-group",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 23
+ },
+ {
+  "question": "What's your current availability?",
+  "type": "checkbox-group",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 2
+ },
+ {
+  "question": "What's your preferred working schedule?",
+  "type": "checkbox-group",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 4
+ },
+ {
+  "question": "Which of these areas do you have hands-on experience in?",
+  "type": "checkbox-group",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 7
+ },
+ {
+  "question": "Name",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Email",
+  "type": "email",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Where are you from?",
+  "type": "combobox",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Current Location",
+  "type": "combobox",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Resume",
+  "type": "file",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "Phone number",
+  "type": "tel",
+  "required": true,
+  "existing": true,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "How would you describe your written English?",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 4
+ },
+ {
+  "question": "How would you describe your spoken English?",
+  "type": "radio",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 4
+ },
+ {
+  "question": "How many hours per week are you available?",
+  "type": "number",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "What is your country of citizenship? If you have more than one, please list them all.",
+  "type": "text",
+  "required": true,
+  "existing": true,
+  "manual": true,
+  "options": 0
+ }
+]

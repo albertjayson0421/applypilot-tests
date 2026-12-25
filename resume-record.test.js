@@ -4,7 +4,7 @@
 // Also: contact boxes the site filled are checked against the Profile, and a too-long draft for a short box is asked for once more.
 const { JSDOM } = require('jsdom'); const fs = require('fs'); const path = require('path');
 const dir = require('./ext'); const { page, fn } = require('./lib/page');
-let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c) bad++; };
+const together = require('./lib/cases');
 const html = fs.readFileSync(path.join(dir, 'panel.html'), 'utf8').replace(/<script[^>]*><\/script>/g, '');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const JD = 'Senior RPA Developer at Acme\nhttps://jobs.example.com/jobs/7\nWe automate things. ' + 'x'.repeat(300);
@@ -43,43 +43,50 @@ ${mode === 'existing' ? '<div><label for="rf">Resume</label><input type="file" i
   return { w, $, idle, apply, row, card, sent, st: () => $('status').textContent };
 }
 (async () => {
-  let p = await panel({ site: 'reader' });
-  await p.apply();
-  ok(p.row()[2] === 'Resume: Jane CV.pdf', 'the site took the file and then removed the upload box: the resume is recorded: ' + p.row()[2]);
+  const bad = await together([
+    async (ok, log) => {
+      let p = await panel({ site: 'reader' });
+      await p.apply();
+      ok(p.row()[2] === 'Resume: Jane CV.pdf', 'the site took the file and then removed the upload box: the resume is recorded: ' + p.row()[2]);
+    },
+    async (ok, log) => {
+      let p = await panel({ site: 'silent' });
+      await p.apply();
+      ok(p.row()[2] === 'Resume: Jane CV.pdf (not confirmed)', 'the site never showed the file: recorded as not confirmed, not as none: ' + p.row()[2]);
+    },
+    async (ok, log) => {
+      let p = await panel({ site: 'existing' });
+      await p.apply(false);
+      ok(p.row()[2] === 'Resume: Old CV.pdf (already on the site)', 'a resume already on the site is named: ' + p.row()[2]);
+    },
+    // Short box: the model is told the limit; a draft still too long is asked for once more.
+    async (ok, log) => {
+      const SHORT = `<main><form><label for="d">Description</label><input id="d" maxlength="20"><button type="submit">Submit application</button></form></main>`;
+      let p = await panel({ form: SHORT, answer: f => (/previous answer was too long/.test(f.lengthLimit || '') ? 'My resume' : 'A resume that is far longer than twenty characters') });
+      p.$('scan').click(); await p.idle(); p.$('generate').click(); await p.idle();
+      let i = p.card(/^Description/);
+      ok(p.sent.some(f => /at most 20 characters/.test(f.lengthLimit || '')), 'the field sent to the model carries the 20-character limit');
+      ok(p.$('answer' + i).value === 'My resume', 'the too-long draft was asked for again and the short one is kept: ' + JSON.stringify(p.$('answer' + i).value));
+      p = await panel({ form: SHORT, answer: () => 'A resume that is far longer than twenty characters' });
+      p.$('scan').click(); await p.idle(); p.$('generate').click(); await p.idle();
+      i = p.card(/^Description/);
+      const note = p.$('answer' + i).parentElement.querySelector('.note').textContent;
+      ok(!p.$('answer' + i).value && /also when asked again/.test(note) && p.sent.filter(f => f.question === 'Description').length === 2, 'still too long after one retry: empty, said so, no third call: ' + note);
 
-  p = await panel({ site: 'silent' });
-  await p.apply();
-  ok(p.row()[2] === 'Resume: Jane CV.pdf (not confirmed)', 'the site never showed the file: recorded as not confirmed, not as none: ' + p.row()[2]);
-
-  p = await panel({ site: 'existing' });
-  await p.apply(false);
-  ok(p.row()[2] === 'Resume: Old CV.pdf (already on the site)', 'a resume already on the site is named: ' + p.row()[2]);
-
-  // Short box: the model is told the limit; a draft still too long is asked for once more.
-  const SHORT = `<main><form><label for="d">Description</label><input id="d" maxlength="20"><button type="submit">Submit application</button></form></main>`;
-  p = await panel({ form: SHORT, answer: f => (/previous answer was too long/.test(f.lengthLimit || '') ? 'My resume' : 'A resume that is far longer than twenty characters') });
-  p.$('scan').click(); await p.idle(); p.$('generate').click(); await p.idle();
-  let i = p.card(/^Description/);
-  ok(p.sent.some(f => /at most 20 characters/.test(f.lengthLimit || '')), 'the field sent to the model carries the 20-character limit');
-  ok(p.$('answer' + i).value === 'My resume', 'the too-long draft was asked for again and the short one is kept: ' + JSON.stringify(p.$('answer' + i).value));
-  p = await panel({ form: SHORT, answer: () => 'A resume that is far longer than twenty characters' });
-  p.$('scan').click(); await p.idle(); p.$('generate').click(); await p.idle();
-  i = p.card(/^Description/);
-  const note = p.$('answer' + i).parentElement.querySelector('.note').textContent;
-  ok(!p.$('answer' + i).value && /also when asked again/.test(note) && p.sent.filter(f => f.question === 'Description').length === 2, 'still too long after one retry: empty, said so, no third call: ' + note);
-
-  // Contact boxes the site filled, checked against the Profile.
-  const w = page('<p></p>');
-  w.eval(['const screenKey = (x) => String(x || "").toLowerCase().replace(/\\s+/g, " ").replace(/[\\s?*:.]+$/, "").trim();', fn('profileLines'), fn('contactMismatch'), 'globalThis.cm = contactMismatch;'].join('\n'));
-  const f = (question, existingValue, type = 'text') => ({ question, existingValue, type, existing: true, options: [] });
-  const withAddr = 'Name: Jane\nAddress: 12 Rizal St, Makati, 1200, Philippines\nPhone: +63 917 555 0101\nEmail: jane@example.com';
-  ok(/does not look like an apartment/.test(w.cm(f('Address 2', 'Senior Full-Stack AI Engineer'), 'Name: Jane')?.note || ''), 'Address 2 holding a job title is flagged, also without an address in the Profile');
-  ok(/not in your Profile/.test(w.cm(f('Address Line 2', 'Senior Full-Stack AI Engineer'), withAddr)?.note || ''), 'Address 2 not in the Profile address is flagged');
-  ok(w.cm(f('Address 2', 'Unit 4B'), 'Name: Jane') === null, 'an Address 2 with a unit number is left alone');
-  ok(w.cm(f('City *', 'Makati'), withAddr) === null && w.cm(f('Zip/Postal Code', '1200'), withAddr) === null, 'city and postal code found in the Profile address are left alone');
-  ok(w.cm(f('Phone', '0917 555 0101', 'tel'), withAddr) === null, 'the same phone number written another way is left alone');
-  const em = w.cm(f('Email', 'old@example.com', 'email'), withAddr);
-  ok(em?.value === 'jane@example.com' && /your Profile says "jane@example.com"/.test(em.note), 'a different email offers the Profile email: ' + JSON.stringify(em));
-  ok(w.cm(f('Why us?', 'Because'), withAddr) === null && w.cm({ ...f('City', 'Makati'), existing: false }, withAddr) === null, 'other questions and empty boxes are not checked');
+      // Contact boxes the site filled, checked against the Profile.
+      const w = page('<p></p>');
+      w.eval(['const screenKey = (x) => String(x || "").toLowerCase().replace(/\\s+/g, " ").replace(/[\\s?*:.]+$/, "").trim();', fn('profileLines'), fn('contactMismatch'), 'globalThis.cm = contactMismatch;'].join('\n'));
+      const f = (question, existingValue, type = 'text') => ({ question, existingValue, type, existing: true, options: [] });
+      const withAddr = 'Name: Jane\nAddress: 12 Rizal St, Makati, 1200, Philippines\nPhone: +63 917 555 0101\nEmail: jane@example.com';
+      ok(/does not look like an apartment/.test(w.cm(f('Address 2', 'Senior Full-Stack AI Engineer'), 'Name: Jane')?.note || ''), 'Address 2 holding a job title is flagged, also without an address in the Profile');
+      ok(/not in your Profile/.test(w.cm(f('Address Line 2', 'Senior Full-Stack AI Engineer'), withAddr)?.note || ''), 'Address 2 not in the Profile address is flagged');
+      ok(w.cm(f('Address 2', 'Unit 4B'), 'Name: Jane') === null, 'an Address 2 with a unit number is left alone');
+      ok(w.cm(f('City *', 'Makati'), withAddr) === null && w.cm(f('Zip/Postal Code', '1200'), withAddr) === null, 'city and postal code found in the Profile address are left alone');
+      ok(w.cm(f('Phone', '0917 555 0101', 'tel'), withAddr) === null, 'the same phone number written another way is left alone');
+      const em = w.cm(f('Email', 'old@example.com', 'email'), withAddr);
+      ok(em?.value === 'jane@example.com' && /your Profile says "jane@example.com"/.test(em.note), 'a different email offers the Profile email: ' + JSON.stringify(em));
+      ok(w.cm(f('Why us?', 'Because'), withAddr) === null && w.cm({ ...f('City', 'Makati'), existing: false }, withAddr) === null, 'other questions and empty boxes are not checked');
+    },
+  ]);
   console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

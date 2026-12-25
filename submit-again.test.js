@@ -2,7 +2,7 @@
 // ended the watch with "Scan form first", so the confirmation that came afterwards was not recorded.
 const { JSDOM } = require('jsdom'); const fs = require('fs'); const path = require('path');
 const dir = require('./ext'); const { page } = require('./lib/page');
-let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c) bad++; };
+const together = require('./lib/cases');
 const html = fs.readFileSync(path.join(dir, 'panel.html'), 'utf8').replace(/<script[^>]*><\/script>/g, '');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const box = (n, on) => `<div class="checkbox__wrapper"><input type="checkbox" id="q_${n}" name="q_${n}" aria-invalid="${on ? 'false' : 'true'}"${on ? ' checked' : ''}><label for="q_${n}">${n}</label></div>`;
@@ -30,25 +30,32 @@ async function panel({ form, delay = 300 }) {
 const sure = p => (p.store.submitted || []).filter(x => !x.unconfirmed), unsure = p => (p.store.submitted || []).filter(x => x.unconfirmed);
 const THANKS = '<main><h3>Application submitted!</h3><a href="/">Return to the main page</a></main>';
 (async () => {
-  let p;
   // 5. v0.5.12 Teamtailor (report 2026-12-20): the form is gone, the site is still checking the browser, Submit is pressed again
-  p = await panel({ form: FORM(['Server']), delay: 0 });
-  p.$('submitapp').click(); await p.idle();
-  p.site.document.body.innerHTML = '<main><p>Checking your browser</p></main>';
-  p.$('submitapp').click(); await p.idle();
-  console.log('5:', p.st().split('\n')[0]);
-  ok(/^The form is no longer on the page and the website has not shown a confirmation yet\. Nothing was clicked again\.\nThis tab is still watched for \d more minute/.test(p.st()) && p.seen.clicks === 1, 'Submit again while the site is still working: watch goes on, nothing clicked twice');
-  p.site.document.body.innerHTML = '<main><h1>Thanks for applying</h1><p>We have received your application and we will be reviewing it shortly.</p></main>';
-  await wait(5000);
-  ok(/^Submitted successfully: the website shows "Thanks for applying/.test(p.st()) && sure(p).length === 1 && !unsure(p).length, 'the Teamtailor confirmation that comes afterwards is recorded');
-  // 4. The form stays and nothing confirms: never claimed
-  p = await panel({ form: FORM(['Server']), delay: 0 });
-  p.$('submitapp').click(); await p.idle(); await wait(5000);
-  ok(!sure(p).length && unsure(p).length === 1 && /Check the website/.test(p.st()), 'no confirmation: nothing is claimed, one unconfirmed row');
-  // The form stays and nothing confirms, twice: one unconfirmed row, not two
-  p = await panel({ form: FORM(['Server']), delay: 0 });
-  p.$('submitapp').click(); await p.idle();
-  p.$('submitapp').click(); await p.idle(); await wait(300);
-  ok(unsure(p).length === 1 && !sure(p).length && p.seen.clicks === 2, 'submitting the same form again keeps one unconfirmed row');
-  process.exit(bad ? 1 : 0);
+  const bad = await together([
+    async (ok, log) => {
+      let p = await panel({ form: FORM(['Server']), delay: 0 });
+      p.$('submitapp').click(); await p.idle();
+      p.site.document.body.innerHTML = '<main><p>Checking your browser</p></main>';
+      p.$('submitapp').click(); await p.idle();
+      log('5:', p.st().split('\n')[0]);
+      ok(/^The form is no longer on the page and the website has not shown a confirmation yet\. Nothing was clicked again\.\nThis tab is still watched for \d more minute/.test(p.st()) && p.seen.clicks === 1, 'Submit again while the site is still working: watch goes on, nothing clicked twice');
+      p.site.document.body.innerHTML = '<main><h1>Thanks for applying</h1><p>We have received your application and we will be reviewing it shortly.</p></main>';
+      await wait(5000);
+      ok(/^Submitted successfully: the website shows "Thanks for applying/.test(p.st()) && sure(p).length === 1 && !unsure(p).length, 'the Teamtailor confirmation that comes afterwards is recorded');
+    },
+    // 4. The form stays and nothing confirms: never claimed
+    async (ok, log) => {
+      let p = await panel({ form: FORM(['Server']), delay: 0 });
+      p.$('submitapp').click(); await p.idle(); await wait(5000);
+      ok(!sure(p).length && unsure(p).length === 1 && /Check the website/.test(p.st()), 'no confirmation: nothing is claimed, one unconfirmed row');
+    },
+    // The form stays and nothing confirms, twice: one unconfirmed row, not two
+    async (ok, log) => {
+      let p = await panel({ form: FORM(['Server']), delay: 0 });
+      p.$('submitapp').click(); await p.idle();
+      p.$('submitapp').click(); await p.idle(); await wait(300);
+      ok(unsure(p).length === 1 && !sure(p).length && p.seen.clicks === 2, 'submitting the same form again keeps one unconfirmed row');
+    },
+  ]);
+  console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('ERR', e); process.exit(2); });

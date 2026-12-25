@@ -1,7 +1,7 @@
 // v0.4.110: after a confirmed submission the panel shows and keeps the job description URL, resume name and job title.
 const { JSDOM } = require('jsdom'); const fs = require('fs'); const path = require('path');
 const dir = require('./ext'); const { page } = require('./lib/page');
-let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c) bad++; };
+const together = require('./lib/cases');
 const html = fs.readFileSync(path.join(dir, 'panel.html'), 'utf8').replace(/<script[^>]*><\/script>/g, '');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const JD = 'Senior Software Engineer at Acme\nhttps://jobs.example.com/jobs/42\nWe build things. ' + 'x'.repeat(300);
@@ -31,37 +31,42 @@ async function panel({ jd = JD, extra = {}, confirmed = true } = {}) {
   return { w, $, idle, apply, items, store, st: () => $('status').textContent };
 }
 (async () => {
-  let p = await panel();
-  ok(p.$('submittedPanel').hidden, 'no list before the first submission');
-  await p.apply();
-  console.log('status:', p.st().replace(/\n/g, ' | '));
-  ok(/^Submitted successfully/.test(p.st()) && /\nJob title: Senior Software Engineer at Acme\nJob description URL: https:\/\/jobs\.example\.com\/jobs\/42\nResume: Jane CV\.pdf$/.test(p.st()), 'status shows job title, job description URL and resume name');
-  const it = p.items();
-  ok(!p.$('submittedPanel').hidden && it.length === 1 && it[0][0] === 'Senior Software Engineer at Acme' && it[0][1] === 'https://jobs.example.com/jobs/42' && it[0][2] === 'Resume: Jane CV.pdf' && /^Submitted: /.test(it[0][3]), 'the list shows the application: ' + JSON.stringify(it));
-  // v0.4.111: Copy puts the three values on the clipboard, tab-separated.
-  const copied = []; Object.defineProperty(p.w.navigator, 'clipboard', { value: { writeText: async t => { copied.push(t); } }, configurable: true });
-  p.$('submittedList').querySelector('button').click(); await wait(50);
-  ok(copied[0] === 'https://jobs.example.com/jobs/42\tJane CV.pdf\tSenior Software Engineer at Acme' && /^Copied: job URL/.test(p.st()), 'Copy gives job URL, resume name, job title: ' + JSON.stringify(copied[0]));
-  const link = p.$('submittedList').querySelector('a');
-  ok(link && link.href === 'https://jobs.example.com/jobs/42' && link.target === '_blank', 'the URL is a link that opens in a new tab');
-  ok(p.store.submitted.length === 1 && p.store.submitted[0].resume === 'Jane CV.pdf' && !p.store.jd, 'the record is stored; the job description is cleared as before');
+  const bad = await together([
+    async (ok, log) => {
+      let p = await panel();
+      ok(p.$('submittedPanel').hidden, 'no list before the first submission');
+      await p.apply();
+      log('status:', p.st().replace(/\n/g, ' | '));
+      ok(/^Submitted successfully/.test(p.st()) && /\nJob title: Senior Software Engineer at Acme\nJob description URL: https:\/\/jobs\.example\.com\/jobs\/42\nResume: Jane CV\.pdf$/.test(p.st()), 'status shows job title, job description URL and resume name');
+      const it = p.items();
+      ok(!p.$('submittedPanel').hidden && it.length === 1 && it[0][0] === 'Senior Software Engineer at Acme' && it[0][1] === 'https://jobs.example.com/jobs/42' && it[0][2] === 'Resume: Jane CV.pdf' && /^Submitted: /.test(it[0][3]), 'the list shows the application: ' + JSON.stringify(it));
+      // v0.4.111: Copy puts the three values on the clipboard, tab-separated.
+      const copied = []; Object.defineProperty(p.w.navigator, 'clipboard', { value: { writeText: async t => { copied.push(t); } }, configurable: true });
+      p.$('submittedList').querySelector('button').click(); await wait(50);
+      ok(copied[0] === 'https://jobs.example.com/jobs/42\tJane CV.pdf\tSenior Software Engineer at Acme' && /^Copied: job URL/.test(p.st()), 'Copy gives job URL, resume name, job title: ' + JSON.stringify(copied[0]));
+      const link = p.$('submittedList').querySelector('a');
+      ok(link && link.href === 'https://jobs.example.com/jobs/42' && link.target === '_blank', 'the URL is a link that opens in a new tab');
+      ok(p.store.submitted.length === 1 && p.store.submitted[0].resume === 'Jane CV.pdf' && !p.store.jd, 'the record is stored; the job description is cleared as before');
 
-  // Kept after the panel is reopened; a new one goes on top. Pasted job description: form address and page title.
-  p = await panel({ jd: 'Pasted job text without an address. ' + 'y'.repeat(250), extra: { submitted: p.store.submitted } });
-  ok(p.items().length === 1 && !p.$('submittedPanel').hidden, 'the list is still there after reopening the panel');
-  await p.apply(false);
-  const two = p.items();
-  ok(two.length === 2 && two[0][0] === 'Apply - Acme' && two[0][1] === 'https://jobs.example.com/apply/42' && two[1][0] === 'Senior Software Engineer at Acme', 'newest first; pasted job description uses the form address and page title: ' + JSON.stringify(two[0]));
-  ok(two[0][2] === 'Resume: none attached by ApplyPilot', 'a resume the panel did not attach is not claimed: ' + two[0][2]);
-  const all = []; Object.defineProperty(p.w.navigator, 'clipboard', { value: { writeText: async t => { all.push(t); } }, configurable: true });
-  p.$('submittedCopyAll').click(); await wait(50);
-  ok(all[0] && all[0].split('\n').length === 2 && all[0].split('\n')[0] === 'https://jobs.example.com/apply/42\t\tApply - Acme' && /^Copied 2 rows/.test(p.st()), 'Copy all rows gives one line per application: ' + JSON.stringify(all[0]));
-  p.$('submittedClear').click(); await p.idle();
-  ok(!p.items().length && p.$('submittedPanel').hidden && !p.store.submitted.length, 'Clear this list empties it');
-
-  // A click that the website does not confirm adds nothing.
-  p = await panel({ confirmed: false });
-  await p.apply();
-  ok(!/^Submitted successfully/.test(p.st()) && p.items().length === 1 && /Not confirmed by the website/.test(p.items()[0].textContent ?? String(p.items()[0])) && (p.store.submitted || []).length === 1 && p.store.submitted[0].unconfirmed === true, 'unconfirmed submit: kept as not confirmed, never as submitted (v0.5.12): ' + p.st().slice(0, 80));
+      // Kept after the panel is reopened; a new one goes on top. Pasted job description: form address and page title.
+      p = await panel({ jd: 'Pasted job text without an address. ' + 'y'.repeat(250), extra: { submitted: p.store.submitted } });
+      ok(p.items().length === 1 && !p.$('submittedPanel').hidden, 'the list is still there after reopening the panel');
+      await p.apply(false);
+      const two = p.items();
+      ok(two.length === 2 && two[0][0] === 'Apply - Acme' && two[0][1] === 'https://jobs.example.com/apply/42' && two[1][0] === 'Senior Software Engineer at Acme', 'newest first; pasted job description uses the form address and page title: ' + JSON.stringify(two[0]));
+      ok(two[0][2] === 'Resume: none attached by ApplyPilot', 'a resume the panel did not attach is not claimed: ' + two[0][2]);
+      const all = []; Object.defineProperty(p.w.navigator, 'clipboard', { value: { writeText: async t => { all.push(t); } }, configurable: true });
+      p.$('submittedCopyAll').click(); await wait(50);
+      ok(all[0] && all[0].split('\n').length === 2 && all[0].split('\n')[0] === 'https://jobs.example.com/apply/42\t\tApply - Acme' && /^Copied 2 rows/.test(p.st()), 'Copy all rows gives one line per application: ' + JSON.stringify(all[0]));
+      p.$('submittedClear').click(); await p.idle();
+      ok(!p.items().length && p.$('submittedPanel').hidden && !p.store.submitted.length, 'Clear this list empties it');
+    },
+    // A click that the website does not confirm adds nothing.
+    async (ok, log) => {
+      let p = await panel({ confirmed: false });
+      await p.apply();
+      ok(!/^Submitted successfully/.test(p.st()) && p.items().length === 1 && /Not confirmed by the website/.test(p.items()[0].textContent ?? String(p.items()[0])) && (p.store.submitted || []).length === 1 && p.store.submitted[0].unconfirmed === true, 'unconfirmed submit: kept as not confirmed, never as submitted (v0.5.12): ' + p.st().slice(0, 80));
+    },
+  ]);
   console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1,0 +1,10 @@
+{
+  "url": "https://jobs.ashbyhq.com/g2i/458f6905-c3bf-470a-a463-0f5337079db4/application",
+  "pageUrl": "https://jobs.ashbyhq.com/g2i/458f6905-c3bf-470a-a463-0f5337079db4/application",
+  "source": "report from v0.5.46",
+  "captured": "2026-12-25",
+  "extensionVersion": "0.5.49",
+  "truncated": false,
+  "shadowHosts": 0,
+  "note": "v0.5.50: 'How many hours per week are you available?' comes 0.6 s after 'Part-time' was ticked. It was missing in the panel (it was looked for once, right after the fill); this copy of the page has it."
+}

@@ -1,6 +1,7 @@
 // Adds or updates a regression fixture (fixtures/<name>/form.html + meta.json + expected.json).
 //   node add-fixture.js <name> --report <applypilot-report-....json> [--note "what went wrong"]
-//   node add-fixture.js <name> --url <job form url> [--click "Apply for this job"] [--note "..."]   (headless Chrome, never submits)
+//   node add-fixture.js <name> --url <job form url> [--click "Apply for this job"] [--wait 5000] [--note "..."]   (headless Chrome, never submits;
+//                                                                         --wait: milliseconds for parts of the form that load later)
 //   node add-fixture.js <name> --accept     re-accept the current scan result after an intended change
 // expected.json is the scan result at the time it is written: review it, and edit it by hand to the CORRECT
 // result when adding a site that currently scans wrong, so the test fails until the fix lands.
@@ -36,6 +37,7 @@ async function capture(url, click) {
       if (best && best.n >= 2) break;
     }
     if (!best || !best.n) throw Error('No visible form controls found');
+    await new Promise(r => setTimeout(r, Number(opt('wait')) || 0));
     const snap = await best.f.evaluate('(' + fn('snapshotForm') + ')([])');
     return { snap, pageUrl: url };
   } finally { await b.close(); }
