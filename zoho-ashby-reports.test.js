@@ -32,10 +32,10 @@ let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c)
   for (const [id, q] of [['a', 'First Name'], ['b', 'Favourite tool']]) p.d.getElementById(id).addEventListener('input', () => { p.d.querySelector(`label[for=${id}]`).textContent = q; });
   p.$('generate').click(); await p.idle(); p.$('approveall').click(); await p.idle(); p.$('fill').click(); await p.idle();
   ok(/2 filled/.test(p.st()) && !/new question/.test(p.st()), 'no "new question" when only the * is gone: ' + p.st().replace(/\n/g, ' | '));
-  // Redrawn by the site, and without the mark: the box is still found.
+  // Redrawn by the site, empty and without the mark: it can be another question, so it is left alone and gets a card of its own (v0.5.49).
   p = await panel(`<form>${text('a', 'Favourite tool *')}${text('b', 'Favourite food')}</form>`); p.$('generate').click(); await p.idle(); p.$('approveall').click(); await p.idle();
   p.d.querySelector('form').innerHTML = text('a', 'Favourite tool') + text('b', 'Favourite food'); p.$('fill').click(); await p.idle();
-  ok(p.d.getElementById('a').value === 'x' && p.d.getElementById('b').value === 'x', 'a box drawn anew without its * is filled');
+  ok(p.d.getElementById('a').value === '' && p.d.getElementById('b').value === 'x' && /1 new question/.test(p.st()), 'an empty box drawn anew without its * is a new question: ' + p.st().replace(/\n/g, ' | '));
   // Repeated blocks: the first "Company *" loses its mark while the second still has it.
   p = await panel(`<form><div id="w1">${text('a', 'Company *')}</div><div id="w2">${text('b', 'Company *')}</div></form>`, { reply: (m, f) => answer(f, (x) => 'Firm ' + x.id) }); p.$('generate').click(); await p.idle(); p.$('approveall').click(); await p.idle();
   p.d.getElementById('w1').addEventListener('input', () => setTimeout(() => { const v = p.d.getElementById('a').value; p.d.getElementById('w1').innerHTML = text('a', 'Company'); p.d.getElementById('a').value = v; p.d.getElementById('w2').innerHTML = text('b', 'Company *'); }, 0));
@@ -45,7 +45,7 @@ let bad = 0; const ok = (c, n) => { console.log(c ? 'PASS' : 'FAIL', n); if (!c)
   p.d.getElementById('b').addEventListener('input', () => { const t = p.d.getElementById('top'); if (!t.firstChild) t.innerHTML = text('n', 'Name of your tool'); });
   p.$('fill').click(); await p.idle(); const at = (id) => [...p.$('fields').children].findIndex((c) => c.querySelector('strong').textContent.replace(/ \(text\)$/, '').trim() === id);
   ok(/1 new question/.test(p.st()) && at('Name of your tool') >= 0 && !p.$('approve' + at('Name of your tool')).checked && p.$('answer' + at('Name of your tool *')).value === 'about Name of your tool *' && p.d.getElementById('a').value === 'about Name of your tool *' && !p.d.getElementById('n').value, 'a new question that differs only in the mark gets its own card, not approved: ' + p.st().replace(/\n/g, ' | ').slice(0, 160));
-  const q = p.w.eval('typeof sameQuestion === "function" ? sameQuestion([{type:"text",question:"Name"},{type:"text",question:"Name *"}],{type:"text",question:"Name *"}).map(x=>x.question).join() : ""');
+  const q = p.w.eval('(() => { const name = (question) => ({ type: "text", question }), now = [name("Name"), name("Name *")], card = name("Name *"); return foundAgain(card, now, [card])?.question; })()');
   ok(q === 'Name *', 'two questions that differ only in the mark stay two');
 
   // 3. Years.

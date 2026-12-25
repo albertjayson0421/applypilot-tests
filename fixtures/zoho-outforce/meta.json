@@ -1,0 +1,10 @@
+{
+  "url": "https://outforce.zohorecruit.com/jobs/Careers/555418000035678311",
+  "pageUrl": "https://outforce.zohorecruit.com/jobs/Careers/555418000035678311",
+  "source": "live form, empty",
+  "captured": "2026-12-25",
+  "extensionVersion": "0.5.49",
+  "truncated": false,
+  "shadowHosts": 0,
+  "note": "v0.5.49: required marks of web components (Mobile, Zip/Postal Code, City, State/Province, Skill Set) were lost; first-name-1/2.html: the row of the first name before and after a salutation is chosen (label-value.test.js)"
+}

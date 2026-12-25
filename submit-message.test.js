@@ -18,14 +18,15 @@ const cases = [
   async () => {
     let sent = 0; const p = await submit((site) => { sent++; site.document.body.insertAdjacentHTML('beforeend', box('Success! Thank you. We will get back to you soon...')); });
     ok(/Do not submit again/.test(p.st()) && /Success! Thank you/.test(p.st()) && !/fix them/.test(p.st()) && !recorded(p), 'the form still behind the popup: ' + first(p));
-    p.$('submitapp').click(); await p.idle(); ok(sent === 1 && /Nothing was clicked again/.test(p.st()), 'Submit pressed again: nothing is clicked a second time (' + sent + ' click)');
+    // Since v0.5.49 the user is asked: the site can also have thanked for something else.
+    p.w.confirm = (m) => { p.asked.push(m); return false; }; p.$('submitapp').click(); await p.idle(); ok(sent === 1 && /Nothing was clicked again/.test(p.st()) && /send it twice/.test(p.asked.at(-1)), 'Submit pressed again: asked first, and nothing is clicked a second time (' + sent + ' click)');
     p.d.getElementById('pop').remove(); p.d.getElementById('app').innerHTML = '<h1>Our jobs</h1>'; for (let i = 0; i < 40 && !recorded(p); i++) await wait(200);
     ok(recorded(p), 'popup closed: the application is recorded');
   },
   async () => { const p = await submit((site) => { site.document.getElementById('a').setAttribute('aria-invalid', 'true'); site.document.body.insertAdjacentHTML('beforeend', '<div role="alert">Please fill in the missing answers</div>'); }); ok(/fix them on the website/.test(p.st()) && !recorded(p), 'an error message still asks to fix the form'); },
   // The message stands on the page from the start and is only faded in.
   async () => {
-    const p = await submit((site) => { const t = site.document.getElementById('toast'); setTimeout(() => { t.style.visibility = 'visible'; site.document.getElementById('app').innerHTML = '<h1>Our jobs</h1>'; setTimeout(() => t.remove(), 900); }, 300); }, FORM + '<div role="status" id="toast" style="visibility:hidden">Success! Thank you.</div>');
+    const p = await submit((site) => { const t = site.document.getElementById('toast'); setTimeout(() => { t.style.visibility = 'visible'; site.document.getElementById('app').innerHTML = '<h1>Our jobs</h1>'; setTimeout(() => t.remove(), 900); }, 300); }, FORM + '<div role="status" id="toast" style="visibility:hidden">Success! Thank you. We will get back to you soon...</div>');
     ok(recorded(p), 'a message that was on the page invisibly counts when it is shown: ' + first(p));
   },
   // A greeting that stood on the page before the click says nothing about it.
