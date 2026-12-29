@@ -1,0 +1,186 @@
+[
+ {
+  "question": "Full Name: *",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Email: *",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Phone: *",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Cover Letter:",
+  "type": "textarea",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Resume: *",
+  "type": "file",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ },
+ {
+  "question": "School Attended: *",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Course: *",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Date of Graduation: *",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Current Job Title: *",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Current/Last Company: *",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Your Location (i.e. Bacoor, Cavite): *",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Address:",
+  "type": "text",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "LinkedIn:",
+  "type": "text",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Notice Period: *",
+  "type": "select-one",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 14
+ },
+ {
+  "question": "Current Salary: *",
+  "type": "number",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Current Salary — Currency *",
+  "type": "select-one",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 121
+ },
+ {
+  "question": "Current Salary — Period *",
+  "type": "select-one",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 5
+ },
+ {
+  "question": "Expected Salary:",
+  "type": "number",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Expected Salary — Currency",
+  "type": "select-one",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 121
+ },
+ {
+  "question": "Expected Salary — Period",
+  "type": "select-one",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 5
+ },
+ {
+  "question": "Total Years of IT Experience: *",
+  "type": "select-one",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 21
+ },
+ {
+  "question": "Your Skills and Tools Used: *",
+  "type": "textarea",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "I agree to the terms and conditions & privacy policy",
+  "type": "checkbox",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 2
+ }
+]
