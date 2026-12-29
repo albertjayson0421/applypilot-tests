@@ -7,7 +7,7 @@ const HTML = `<form><div class="form-group"><label for="">Full Name: <span>*</sp
 <div class="form-group"><label for="">Languages: <span>*</span></label><div><select multiple placeholder="Languages" name="1688749" id="f2" class="form-control multiselect select2-hidden-accessible" tabindex="-1" aria-hidden="true"><option value="40"> English </option><option value="47"> French </option><option value="160"> Tagalog </option></select>${widget('Languages')}</div></div>
 <div class="form-group"><label for="">Hobbies:</label><div><select multiple name="h" id="f3"><option value="a">Chess</option><option value="b" selected>Running</option></select></div></div></form>`;
 (async () => {
-  const w = page(HTML); const d = w.document; let changes = 0; d.getElementById('f2').addEventListener('change', () => changes++);
+  const w = page(HTML); const d = w.document; let changes = 0; d.getElementById('f2').addEventListener('change', () => { changes++; const ul = d.querySelector('.select2-selection__rendered'); ul.querySelectorAll('.select2-selection__choice').forEach((x) => x.remove()); for (const o of [...d.getElementById('f2').selectedOptions].reverse()) ul.insertAdjacentHTML('afterbegin', '<li class="select2-selection__choice"><button type="button">×</button>' + o.text.trim() + '</li>'); });
   const r = await w.eval('(' + fn('scanPage') + ')')();
   console.log(r.fields.map(f => f.type + '|' + f.question + '|' + f.options.length).join('\n'));
   const lang = r.fields.find(f => /Languages/.test(f.question)), hob = r.fields.find(f => /Hobbies/.test(f.question));

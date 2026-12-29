@@ -26,6 +26,7 @@
     "bootstrap4": "npm:bootstrap@4.6.2",
     "bootstrap5": "npm:bootstrap@5.3.9",
     "choices.js": "^11.2.4",
+    "choices10": "npm:choices.js@^10.2.0",
     "chosen-js": "^1.8.7",
     "cmdk": "^1.1.1",
     "esbuild": "^0.28.2",
