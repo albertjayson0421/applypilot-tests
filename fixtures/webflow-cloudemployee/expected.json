@@ -1,0 +1,74 @@
+[
+ {
+  "question": "First name",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Last name",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Email",
+  "type": "email",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "Phone Number",
+  "type": "combobox",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 243
+ },
+ {
+  "question": "Phone Number",
+  "type": "text",
+  "required": true,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "How did you hear about us?",
+  "type": "text",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 0
+ },
+ {
+  "question": "What roles are you interested in?",
+  "type": "checkbox-group",
+  "required": false,
+  "existing": false,
+  "manual": true,
+  "options": 9
+ },
+ {
+  "question": "Years of experience",
+  "type": "radio",
+  "required": false,
+  "existing": false,
+  "manual": false,
+  "options": 5
+ },
+ {
+  "question": "Upload your CV",
+  "type": "file",
+  "required": true,
+  "existing": false,
+  "manual": true,
+  "options": 0
+ }
+]
